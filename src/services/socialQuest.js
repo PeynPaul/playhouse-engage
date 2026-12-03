@@ -26,8 +26,6 @@ function normalizeUsername(value) {
 }
 
 export function createSocialCampaign(guildId, input, actorId) {
-  const title = String(input.title || '').trim().slice(0, 80);
-  if (!title) throw new Error('Campaign title is required.');
   const postUrl = normalizePostUrl(input.postUrl);
   const rewards = {};
   for (const key of ['likePoints', 'repostPoints', 'commentPoints', 'bonusPoints']) {
@@ -46,8 +44,11 @@ export function createSocialCampaign(guildId, input, actorId) {
     INSERT INTO social_campaigns
       (guild_id,title,post_url,like_points,repost_points,comment_points,bonus_points,ends_at,created_by)
     VALUES (?,?,?,?,?,?,?,?,?)
-  `).run(guildId,title,postUrl,rewards.likePoints,rewards.repostPoints,rewards.commentPoints,rewards.bonusPoints,endsAt,actorId);
-  return Number(result.lastInsertRowid);
+  `).run(guildId,'',postUrl,rewards.likePoints,rewards.repostPoints,rewards.commentPoints,rewards.bonusPoints,endsAt,actorId);
+  const campaignId = Number(result.lastInsertRowid);
+  const title = `PlayHouse Engage Quest - ${String(campaignId).padStart(3, '0')}`;
+  db.prepare('UPDATE social_campaigns SET title=? WHERE id=?').run(title, campaignId);
+  return campaignId;
 }
 
 export function listSocialCampaigns(guildId, includeEnded = false) {
