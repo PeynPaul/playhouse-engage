@@ -16,7 +16,7 @@ function normalizeCommentUrl(value) {
   let url;
   try { url = new URL(value); } catch { throw new Error('Enter a valid link to your X reply.'); }
   if (!['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com'].includes(url.hostname.toLowerCase())
-      || !/\\/status\\/\\d+/.test(url.pathname)) {
+      || !/\/status\/\d+/.test(url.pathname)) {
     throw new Error('Comment link must be a direct X post/reply URL, such as https://x.com/username/status/123456789.');
   }
   return url.toString();
