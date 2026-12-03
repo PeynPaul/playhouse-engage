@@ -4,14 +4,16 @@ import { getProfile, getLeaderboard, claimDaily, awardPoints } from './services/
 import { createMission, listMissions, claimMission, reviewMission, listPendingClaims } from './services/missions.js';
 import { createReward, listRewards, redeemReward, listPendingRedemptions } from './services/shop.js';
 import { registerMessageCreate } from './events/messageCreate.js';
+import { registerVoiceXp } from './events/voiceXp.js';
 import './db/database.js';
 import { handleSocialQuestCommand } from './commands/socialQuest.js';
 
 const client = new Client({
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages]
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.GuildVoiceStates]
 });
 
 registerMessageCreate(client);
+registerVoiceXp(client);
 
 client.once(Events.ClientReady, ready => {
   console.log(`PlayHouse Engage online as ${ready.user.tag}`);
