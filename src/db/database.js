@@ -80,6 +80,11 @@ CREATE TABLE IF NOT EXISTS reward_redemptions (
 );
 `);
 
+// Track XP earned from chat and voice separately for profile breakdowns.
+const xpSourceColumns = db.prepare('PRAGMA table_info(members)').all().map(column => column.name);
+if (!xpSourceColumns.includes('chat_xp')) db.exec('ALTER TABLE members ADD COLUMN chat_xp INTEGER NOT NULL DEFAULT 0');
+if (!xpSourceColumns.includes('voice_xp')) db.exec('ALTER TABLE members ADD COLUMN voice_xp INTEGER NOT NULL DEFAULT 0');
+
 // Add voice XP timestamp safely for existing persistent databases.
 const memberColumns = db.prepare(`PRAGMA table_info(members)`).all().map(column => column.name);
 if (!memberColumns.includes('last_voice_xp_at')) {
