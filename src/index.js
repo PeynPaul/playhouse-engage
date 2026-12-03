@@ -2,7 +2,7 @@ import { Client, Events, GatewayIntentBits, EmbedBuilder } from 'discord.js';
 import { config } from './config.js';
 import { getProfile, getLeaderboard, claimDaily, awardPoints } from './services/economy.js';
 import { createMission, listMissions, claimMission, reviewMission, listPendingClaims } from './services/missions.js';
-import { createReward, listRewards, redeemReward, listPendingRedemptions } from './services/shop.js';
+import { createReward, listRewards, redeemReward, listPendingRedemptions, reviewRedemption } from './services/shop.js';
 import { registerMessageCreate } from './events/messageCreate.js';
 import { registerVoiceXp } from './events/voiceXp.js';
 import './db/database.js';
@@ -48,6 +48,79 @@ client.on(Events.InteractionCreate, async interaction => {
       const embed = new EmbedBuilder().setColor(0xF97316).setTitle('🏆 PlayHouse Leaderboard')
         .setDescription(lines.join('\n')).setFooter({ text: 'Ranked by total XP' });
       return interaction.reply({ embeds: [embed] });
+    }
+
+    if (interaction.commandName === 'reward-create') {
+      if (!interaction.memberPermissions?.has('ManageGuild')) {
+        return interaction.reply({ content: 'You need Manage Server permission to use this command.', ephemeral: true });
+      }
+      const id = createReward(
+        interaction.guildId,
+        interaction.options.getString('name', true),
+        interaction.options.getString('description', true),
+        interaction.options.getInteger('cost', true),
+        interaction.options.getInteger('stock') ?? null,
+        interaction.user.id
+      );
+      return interaction.reply({ content: `✅ Shop reward **#${id}** created! Members can browse it with /shop.`, ephemeral: true });
+    }
+
+    if (interaction.commandName === 'shop') {
+      const rows = listRewards(interaction.guildId);
+      if (!rows.length) {
+        return interaction.reply({ content: 'The PlayHouse Shop is currently empty. Check back soon!', ephemeral: true });
+      }
+      const lines = rows.map(item =>
+        `**#${item.id} · ${item.name}** — **${item.cost_points.toLocaleString()} points**\\n${item.description}\\nStock: ${item.stock === null ? 'Unlimited' : item.stock}`
+      );
+      const embed = new EmbedBuilder().setColor(0xF97316).setTitle('🛍️ PlayHouse Rewards Shop')
+        .setDescription(lines.join('\\n\\n').slice(0, 4000))
+        .setFooter({ text: 'Use /redeem with the reward ID to request a reward.' });
+      return interaction.reply({ embeds: [embed], ephemeral: true });
+    }
+
+    if (interaction.commandName === 'redeem') {
+      const result = redeemReward(
+        interaction.guildId,
+        interaction.options.getInteger('id', true),
+        interaction.user.id
+      );
+      return interaction.reply({
+        content: result.ok ? `✅ ${result.message}` : `⚠️ ${result.message}`,
+        ephemeral: true
+      });
+    }
+
+    if (interaction.commandName === 'redemptions') {
+      if (!interaction.memberPermissions?.has('ManageGuild')) {
+        return interaction.reply({ content: 'You need Manage Server permission to use this command.', ephemeral: true });
+      }
+      const rows = listPendingRedemptions(interaction.guildId);
+      if (!rows.length) {
+        return interaction.reply({ content: 'There are no pending shop redemptions.', ephemeral: true });
+      }
+      const lines = rows.map(row =>
+        `**#${row.id}** · <@${row.user_id}> — ${row.name} (${row.cost_points.toLocaleString()} points) · ${row.created_at}`
+      );
+      const embed = new EmbedBuilder().setColor(0xF97316).setTitle('📦 Pending Shop Redemptions')
+        .setDescription(lines.join('\\n').slice(0, 4000));
+      return interaction.reply({ embeds: [embed], ephemeral: true });
+    }
+
+    if (interaction.commandName === 'redemption-review') {
+      if (!interaction.memberPermissions?.has('ManageGuild')) {
+        return interaction.reply({ content: 'You need Manage Server permission to use this command.', ephemeral: true });
+      }
+      const result = reviewRedemption(
+        interaction.guildId,
+        interaction.options.getInteger('redemption_id', true),
+        interaction.user.id,
+        interaction.options.getBoolean('approve', true)
+      );
+      return interaction.reply({
+        content: result.ok ? `✅ ${result.message}` : `⚠️ ${result.message}`,
+        ephemeral: true
+      });
     }
 
     if (interaction.commandName === 'daily') {
