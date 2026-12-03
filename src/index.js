@@ -6,6 +6,7 @@ import { registerMessageCreate } from './events/messageCreate.js';
 import { registerVoiceXp } from './events/voiceXp.js';
 import './db/database.js';
 import { handleSocialQuestCommand } from './commands/socialQuest.js';
+import { searchSocialCampaignChoices } from './services/socialQuest.js';
 
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.GuildVoiceStates]
@@ -21,6 +22,15 @@ client.once(Events.ClientReady, ready => {
 client.on(Events.InteractionCreate, async interaction => {
   if (!interaction.guildId) return;
   if (interaction.isAutocomplete()) {
+    if (interaction.commandName.startsWith('social-') && ['campaign', ''].includes(interaction.options.getFocused(true).name)) {
+      try {
+        await interaction.respond(searchSocialCampaignChoices(interaction.guildId, interaction.options.getFocused()));
+      } catch (error) {
+        console.error('Social Quest campaign autocomplete error:', error);
+        await interaction.respond([]);
+      }
+      return;
+    }
     if (interaction.commandName === 'redemption-review' && interaction.options.getFocused(true).name === 'redemption') {
       try {
         await interaction.respond(searchPendingRedemptionChoices(interaction.guildId, interaction.options.getFocused()));
