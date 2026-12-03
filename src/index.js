@@ -137,8 +137,36 @@ client.on(Events.InteractionCreate, async interaction => {
         interaction.user.id,
         interaction.options.getBoolean('approve', true)
       );
+      if (result.ok && interaction.options.getBoolean('approve', true)) {
+        try {
+          const channel = await client.channels.fetch(config.redemptionAnnouncementChannelId);
+          if (!channel?.isTextBased() || !channel.guild || channel.guild.id !== interaction.guildId) {
+            throw new Error('Configured redemption announcement channel is unavailable or belongs to another server.');
+          }
+          const { id, userId, rewardName, costPoints } = result.redemption;
+          const embed = new EmbedBuilder()
+            .setColor(0x22C55E)
+            .setTitle('🎉 Reward Redemption Approved!')
+            .setDescription(`<@${userId}>, your PlayHouse reward is approved and ready to claim!`)
+            .addFields(
+              { name: 'Reward', value: rewardName, inline: true },
+              { name: 'Redemption', value: `#${id}`, inline: true },
+              { name: 'Points', value: costPoints.toLocaleString(), inline: true },
+              { name: 'How to claim', value: 'Please create a ticket using our existing Support Ticket system. Select **Reward Claim** if available, and include your redemption number so our team can assist you.' }
+            )
+            .setFooter({ text: 'PlayHouse Rewards · Keep your redemption number for reference' })
+            .setTimestamp();
+          await channel.send({ content: `<@${userId}>`, embeds: [embed], allowedMentions: { users: [userId] } });
+        } catch (error) {
+          console.error('Redemption approval announcement failed:', error);
+          return interaction.reply({
+            content: `⚠️ Redemption #${result.redemption.id} was approved, but I could not post the announcement. Please check the announcement channel setting and bot permissions.`,
+            ephemeral: true
+          });
+        }
+      }
       return interaction.reply({
-        content: result.ok ? `✅ ${result.message}` : `⚠️ ${result.message}`,
+        content: result.ok ? `✅ ${result.message}${interaction.options.getBoolean('approve', true) ? ' The member has been notified in the redemption announcement channel.' : ''}` : `⚠️ ${result.message}`,
         ephemeral: true
       });
     }
