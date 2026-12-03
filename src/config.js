@@ -9,7 +9,7 @@ export const config = {
   token: process.env.DISCORD_TOKEN,
   clientId: process.env.DISCORD_CLIENT_ID,
   guildId: process.env.DISCORD_GUILD_ID,
-  announcementChannelId: process.env.ANNOUNCEMENT_CHANNEL_ID || null,
+  announcementChannelId: process.env.ANNOUNCEMENT_CHANNEL_ID || '1577992089071919204',
   xpMin: Number(process.env.XP_MIN || 10),
   xpMax: Number(process.env.XP_MAX || 18),
   xpCooldownSeconds: Number(process.env.XP_COOLDOWN_SECONDS || 60),
