@@ -39,6 +39,7 @@ export async function handleSocialQuestCommand(interaction, client) {
       bonusPoints,
       endsAt: endsAt.toISOString()
     }, interaction.user.id);
+    const title = `PlayHouse Engage Quest - ${String(id).padStart(3, '0')}`;
     let announcementPosted = false;
     let announcementError = null;
 
