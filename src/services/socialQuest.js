@@ -159,3 +159,18 @@ export function searchSocialCampaignChoices(guildId, query = '') {
     value: String(campaign.id)
   }));
 }
+
+
+export function getSocialSubmissions(guildId, campaignId, limit = 10) {
+  return db.prepare(`
+    SELECT c.id,c.user_id,c.x_username,c.actions,c.proof_url,c.status,
+           c.awarded_points,c.created_at,s.title AS campaign_title
+    FROM social_claims c
+    JOIN social_campaigns s ON s.id=c.campaign_id
+    WHERE c.guild_id=? AND c.campaign_id=?
+    ORDER BY c.id DESC LIMIT ?
+  `).all(guildId, campaignId, limit).map(row => ({
+    ...row,
+    actions: JSON.parse(row.actions)
+  }));
+}
