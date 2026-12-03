@@ -1,5 +1,6 @@
 import { localDay } from './date.js';
-import { db, ensureMember } from '../db/database.js';\nimport { manilaDateKey } from './time.js';
+import { db, ensureMember } from '../db/database.js';
+import { manilaDateKey } from './time.js';
 
 export function getProfile(guildId, userId) {
   ensureMember(guildId, userId);

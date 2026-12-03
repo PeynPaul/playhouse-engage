@@ -27,12 +27,6 @@ export function redeemReward(guildId,itemId,userId) {
   tx();
   return { ok:true, message:`Redemption submitted for **${item.name}**. An admin will coordinate fulfillment.` };
 }
-
-export function listPendingRedemptions(guildId) {
-  return db.prepare(`SELECT rr.id,rr.user_id,ri.name,ri.cost_points,rr.created_at FROM reward_redemptions rr
-    JOIN reward_items ri ON ri.id=rr.item_id WHERE rr.guild_id=? AND rr.status='pending' ORDER BY rr.created_at ASC LIMIT 20`).all(guildId);
-}
-
 export function listPendingRedemptions(guildId) {
   return db.prepare(`SELECT r.id,r.user_id,r.created_at,i.name,i.cost_points
     FROM reward_redemptions r JOIN reward_items i ON i.id=r.item_id
