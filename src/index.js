@@ -18,12 +18,34 @@ registerVoiceXp(client);
 
 client.once(Events.ClientReady, async ready => {
   console.log(`PlayHouse Engage online as ${ready.user.tag}`);
+  // Keep this bot exclusive to the configured PlayHouse server.
+  for (const guild of ready.guilds.cache.values()) {
+    if (guild.id !== config.guildId) {
+      try {
+        console.warn(`Leaving unauthorized server ${guild.id} (${guild.name}).`);
+        await guild.leave();
+      } catch (error) {
+        console.error(`Could not leave unauthorized server ${guild.id}:`, error);
+      }
+    }
+  }
   try {
     const rest = new REST({ version: '10' }).setToken(config.token);
     await rest.put(Routes.applicationGuildCommands(config.clientId, config.guildId), { body: commandDefinitions });
     console.log(`Automatically registered ${commandDefinitions.length} PlayHouse Engage slash commands in guild ${config.guildId}.`);
   } catch (error) {
     console.error('Automatic slash-command registration failed:', error);
+  }
+});
+
+// Immediately leave any server other than the configured PlayHouse guild.
+client.on(Events.GuildCreate, async guild => {
+  if (guild.id === config.guildId) return;
+  try {
+    console.warn(`Bot was added to unauthorized server ${guild.id} (${guild.name}); leaving now.`);
+    await guild.leave();
+  } catch (error) {
+    console.error(`Could not leave unauthorized server ${guild.id}:`, error);
   }
 });
 
