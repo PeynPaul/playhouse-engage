@@ -85,21 +85,23 @@ export async function handleSocialQuestCommand(interaction, client) {
   }
 
   if (name === 'social-quests') {
+    // Acknowledge immediately so Discord does not time out while the database is queried.
+    await interaction.deferReply({ ephemeral: true });
     const rows = listSocialCampaigns(guildId);
     if (!rows.length) {
-      await interaction.reply({content:'There are no active Social Quest campaigns right now.',ephemeral:true});
+      await interaction.editReply({content:'There are no active Social Quest campaigns right now.'});
       return true;
     }
     const embed = new EmbedBuilder().setColor(0xF97316).setTitle('🎯 PlayHouse Social Quests')
       .setDescription(rows.map(c => [
         `**${c.title}**`,
-        c.post_url,
+        `[Open X post](${c.post_url})`,
         `Like: ${c.like_points} · Repost: ${c.repost_points} · Comment: ${c.comment_points}`,
         `All three bonus: ${c.bonus_points}`,
-        c.ends_at ? `Ends: ${new Date(c.ends_at).toLocaleString('en-PH', { timeZone: config.timeZone || 'Asia/Manila' })}` : 'No deadline'
+        c.ends_at ? `Ends: ${new Date(c.ends_at).toLocaleString('en-PH', { timeZone: 'Asia/Manila' })}` : 'No deadline'
       ].join('\n')).join('\n\n').slice(0,4000))
       .setFooter({text:'Submit once per campaign. Points are credited immediately based on self-reported actions.'});
-    await interaction.reply({embeds:[embed],ephemeral:true});
+    await interaction.editReply({embeds:[embed]});
     return true;
   }
 
