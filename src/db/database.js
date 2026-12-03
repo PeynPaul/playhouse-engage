@@ -80,6 +80,12 @@ CREATE TABLE IF NOT EXISTS reward_redemptions (
 );
 `);
 
+// Add voice XP timestamp safely for existing persistent databases.
+const memberColumns = db.prepare(`PRAGMA table_info(members)`).all().map(column => column.name);
+if (!memberColumns.includes('last_voice_xp_at')) {
+  db.exec(`ALTER TABLE members ADD COLUMN last_voice_xp_at INTEGER NOT NULL DEFAULT 0`);
+}
+
 export function ensureMember(guildId, userId) {
   db.prepare(`INSERT OR IGNORE INTO members (guild_id, user_id) VALUES (?, ?)`).run(guildId, userId);
 }
