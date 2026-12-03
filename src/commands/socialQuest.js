@@ -1,7 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
 import {
-  createSocialCampaign, listSocialCampaigns, submitSocialClaim,
-  listPendingSocialClaims, reviewSocialClaim, getSocialLeaderboard
+  createSocialCampaign, listSocialCampaigns, submitSocialClaim, getSocialLeaderboard
 } from '../services/socialQuest.js';
 
 function isAdmin(interaction) {
@@ -46,7 +45,7 @@ export async function handleSocialQuestCommand(interaction, client) {
         `All three bonus: ${c.bonus_points}`,
         c.ends_at ? `Ends: ${c.ends_at}` : 'No deadline'
       ].join('\n')).join('\n\n').slice(0,4000))
-      .setFooter({text:'Submit once per campaign with /social-submit. Admins verify proof manually.'});
+      .setFooter({text:'Submit once per campaign. Points are credited immediately based on self-reported actions.'});
     await interaction.reply({embeds:[embed],ephemeral:true});
     return true;
   }
@@ -68,7 +67,7 @@ export async function handleSocialQuestCommand(interaction, client) {
     const campaignId = interaction.options.getInteger('campaign_id',true);
     const rows = getSocialLeaderboard(guildId,campaignId,10);
     if (!rows.length) {
-      await interaction.reply({content:'No approved submissions for this campaign yet.',ephemeral:true});
+      await interaction.reply({content:'No Social Quest submissions for this campaign yet.',ephemeral:true});
       return true;
     }
     const lines = rows.map((r,i)=>`**${i+1}. <@${r.user_id}>** (@${r.x_username}) — ${r.points} points`);
