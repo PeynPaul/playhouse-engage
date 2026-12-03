@@ -35,8 +35,8 @@ function awardVoiceXp(guild) {
       const roll = Math.floor(Math.random() * (config.xpMax - config.xpMin + 1)) + config.xpMin;
       const amount = Math.min(roll, remaining);
       db.prepare(
-        'UPDATE members SET xp=xp+?, last_voice_xp_at=?, updated_at=CURRENT_TIMESTAMP WHERE guild_id=? AND user_id=?'
-      ).run(amount, now, guild.id, member.id);
+        'UPDATE members SET xp=xp+?, voice_xp=voice_xp+?, last_voice_xp_at=?, updated_at=CURRENT_TIMESTAMP WHERE guild_id=? AND user_id=?'
+      ).run(amount, amount, now, guild.id, member.id);
       db.prepare(`INSERT INTO daily_xp (guild_id,user_id,day,xp_awarded) VALUES (?,?,?,?)
         ON CONFLICT(guild_id,user_id,day) DO UPDATE SET xp_awarded=xp_awarded+excluded.xp_awarded`
       ).run(guild.id, member.id, today, amount);

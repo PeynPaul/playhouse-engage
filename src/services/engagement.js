@@ -22,8 +22,8 @@ export function recordMessage(guildId, userId) {
   const roll = Math.floor(Math.random() * (config.xpMax - config.xpMin + 1)) + config.xpMin;
   const amount = Math.min(roll, remaining);
   const tx = db.transaction(() => {
-    db.prepare(`UPDATE members SET xp = xp + ?, last_xp_at = ?, updated_at = CURRENT_TIMESTAMP
-                WHERE guild_id = ? AND user_id = ?`).run(amount, now, guildId, userId);
+    db.prepare(`UPDATE members SET xp = xp + ?, chat_xp = chat_xp + ?, last_xp_at = ?, updated_at = CURRENT_TIMESTAMP
+                WHERE guild_id = ? AND user_id = ?`).run(amount, amount, now, guildId, userId);
     db.prepare(`INSERT INTO daily_xp (guild_id, user_id, day, xp_awarded) VALUES (?, ?, ?, ?)
                 ON CONFLICT(guild_id, user_id, day) DO UPDATE SET xp_awarded = xp_awarded + excluded.xp_awarded`)
       .run(guildId, userId, today, amount);
