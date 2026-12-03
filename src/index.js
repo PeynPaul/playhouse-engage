@@ -73,7 +73,8 @@ client.on(Events.InteractionCreate, async interaction => {
   } catch (error) {
     console.error('Command error:', error);
     const payload = { content: 'Something went wrong. Please try again or contact a PlayHouse admin.', ephemeral: true };
-    if (interaction.replied || interaction.deferred) await interaction.followUp(payload);
+    if (interaction.deferred) await interaction.editReply(payload);
+    else if (interaction.replied) await interaction.followUp(payload);
     else await interaction.reply(payload);
   }
 });
