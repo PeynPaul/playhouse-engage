@@ -13,7 +13,7 @@ export async function handleSocialQuestCommand(interaction, client) {
   const guildId = interaction.guildId;
   if (!name.startsWith('social-')) return false;
 
-  if (['social-create','social-pending','social-review'].includes(name) && !isAdmin(interaction)) {
+  if (['social-create'].includes(name) && !isAdmin(interaction)) {
     await interaction.reply({content:'You need Manage Server permission to use this command.',ephemeral:true});
     return true;
   }
@@ -60,27 +60,7 @@ export async function handleSocialQuestCommand(interaction, client) {
       interaction.options.getInteger('campaign_id',true), interaction.user.id,
       interaction.options.getString('x_username',true), actions,
       interaction.options.getString('proof_url',true));
-    await interaction.reply({content:result.ok ? `✅ Submission **#${result.claimId}** received. It is pending staff review.` : `⚠️ ${result.message}`,ephemeral:true});
-    return true;
-  }
-
-  if (name === 'social-pending') {
-    const rows = listPendingSocialClaims(guildId);
-    if (!rows.length) {
-      await interaction.reply({content:'No pending Social Quest submissions.',ephemeral:true});
-      return true;
-    }
-    const text = rows.map(c => `**#${c.id} — ${c.campaign_title}**\nMember: <@${c.user_id}> · X: @${c.x_username}\nActions: ${c.actions.join(', ')}\nProof: ${c.proof_url}\nReview: /social-review claim_id:${c.id} approve:true/false`).join('\n\n');
-    await interaction.reply({content:text.slice(0,1900),ephemeral:true});
-    return true;
-  }
-
-  if (name === 'social-review') {
-    const result = reviewSocialClaim(guildId,
-      interaction.options.getInteger('claim_id',true), interaction.user.id,
-      interaction.options.getBoolean('approve',true));
-    await interaction.reply({content:result.ok ? `✅ ${result.message}` : `⚠️ ${result.message}`,ephemeral:true});
-
+    await interaction.reply({content:result.ok ? `🎉 ${result.message} Your new balance is shown in /profile.` : `⚠️ ${result.message}`,ephemeral:true});
     return true;
   }
 
