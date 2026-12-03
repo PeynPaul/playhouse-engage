@@ -82,10 +82,10 @@ client.on(Events.InteractionCreate, async interaction => {
         return interaction.reply({ content: 'The PlayHouse Shop is currently empty. Check back soon!', ephemeral: true });
       }
       const lines = rows.map(item =>
-        `**#${item.id} · ${item.name}** — **${item.cost_points.toLocaleString()} points**\\n${item.description}\\nStock: ${item.stock === null ? 'Unlimited' : item.stock}`
+        `**#${item.id} · ${item.name}** — **${item.cost_points.toLocaleString()} points**\n${item.description}\nStock: ${item.stock === null ? 'Unlimited' : item.stock}`
       );
       const embed = new EmbedBuilder().setColor(0xF97316).setTitle('🛍️ PlayHouse Rewards Shop')
-        .setDescription(lines.join('\\n\\n').slice(0, 4000))
+        .setDescription(lines.join('\n\n').slice(0, 4000))
         .setFooter({ text: 'Use /buy and select a reward from the dropdown.' });
       return interaction.reply({ embeds: [embed], ephemeral: true });
     }
@@ -114,7 +114,7 @@ client.on(Events.InteractionCreate, async interaction => {
         `**#${row.id}** · <@${row.user_id}> — ${row.name} (${row.cost_points.toLocaleString()} points) · ${row.created_at}`
       );
       const embed = new EmbedBuilder().setColor(0xF97316).setTitle('📦 Pending Shop Redemptions')
-        .setDescription(lines.join('\\n').slice(0, 4000));
+        .setDescription(lines.join('\n').slice(0, 4000));
       return interaction.reply({ embeds: [embed], ephemeral: true });
     }
 
@@ -139,7 +139,7 @@ client.on(Events.InteractionCreate, async interaction => {
       const result = convertXpToPoints(interaction.guildId, interaction.user.id, xpAmount);
       if (!result.ok) return interaction.reply({ content: `⚠️ ${result.message}`, ephemeral: true });
       return interaction.reply({
-        content: `🔄 **XP conversion successful!**\\nSpent: **${result.xpSpent.toLocaleString()} XP**\\nReceived: **${result.pointsEarned.toLocaleString()} Points**\\nRemaining XP: **${result.xpBalance.toLocaleString()}**\\nNew Points balance: **${result.pointsBalance.toLocaleString()}**\\n\\nRate: **10 XP = 1 Point**`,
+        content: `🔄 **XP conversion successful!**\nSpent: **${result.xpSpent.toLocaleString()} XP**\nReceived: **${result.pointsEarned.toLocaleString()} Points**\nRemaining XP: **${result.xpBalance.toLocaleString()}**\nNew Points balance: **${result.pointsBalance.toLocaleString()}**\n\nRate: **10 XP = 1 Point**`,
         ephemeral: true
       });
     }
