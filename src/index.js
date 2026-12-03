@@ -1,4 +1,5 @@
-import { Client, Events, GatewayIntentBits, EmbedBuilder } from 'discord.js';
+import { Client, Events, GatewayIntentBits, EmbedBuilder, REST, Routes } from 'discord.js';
+import { commandDefinitions } from './commands/definitions.js';
 import { config } from './config.js';
 import { getProfile, getLeaderboard, claimDaily, awardPoints, convertXpToPoints } from './services/economy.js';
 import { createReward, listRewards, redeemReward, listPendingRedemptions, reviewRedemption, searchRewardChoices, searchPendingRedemptionChoices } from './services/shop.js';
@@ -15,8 +16,15 @@ const client = new Client({
 registerMessageCreate(client);
 registerVoiceXp(client);
 
-client.once(Events.ClientReady, ready => {
+client.once(Events.ClientReady, async ready => {
   console.log(`PlayHouse Engage online as ${ready.user.tag}`);
+  try {
+    const rest = new REST({ version: '10' }).setToken(config.token);
+    await rest.put(Routes.applicationGuildCommands(config.clientId, config.guildId), { body: commandDefinitions });
+    console.log(`Automatically registered ${commandDefinitions.length} PlayHouse Engage slash commands in guild ${config.guildId}.`);
+  } catch (error) {
+    console.error('Automatic slash-command registration failed:', error);
+  }
 });
 
 client.on(Events.InteractionCreate, async interaction => {
