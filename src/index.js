@@ -1,7 +1,7 @@
 import { Client, Events, GatewayIntentBits, EmbedBuilder } from 'discord.js';
 import { config } from './config.js';
 import { getProfile, getLeaderboard, claimDaily, awardPoints } from './services/economy.js';
-import { createReward, listRewards, redeemReward, listPendingRedemptions, reviewRedemption, searchRewardChoices } from './services/shop.js';
+import { createReward, listRewards, redeemReward, listPendingRedemptions, reviewRedemption, searchRewardChoices, searchPendingRedemptionChoices } from './services/shop.js';
 import { registerMessageCreate } from './events/messageCreate.js';
 import { registerVoiceXp } from './events/voiceXp.js';
 import './db/database.js';
@@ -26,6 +26,13 @@ client.on(Events.InteractionCreate, async interaction => {
         await interaction.respond(searchRewardChoices(interaction.guildId, interaction.options.getFocused()));
       } catch (error) {
         console.error('Shop autocomplete error:', error);
+        await interaction.respond([]);
+      }
+    } else if (interaction.commandName === 'redemption-review' && interaction.options.getFocused(true).name === 'redemption') {
+      try {
+        await interaction.respond(searchPendingRedemptionChoices(interaction.guildId, interaction.options.getFocused()));
+      } catch (error) {
+        console.error('Redemption autocomplete error:', error);
         await interaction.respond([]);
       }
     }
@@ -124,7 +131,7 @@ client.on(Events.InteractionCreate, async interaction => {
       }
       const result = reviewRedemption(
         interaction.guildId,
-        interaction.options.getInteger('redemption_id', true),
+        Number.parseInt(interaction.options.getString('redemption', true), 10),
         interaction.user.id,
         interaction.options.getBoolean('approve', true)
       );

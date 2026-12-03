@@ -62,3 +62,15 @@ export function searchRewardChoices(guildId, query = '') {
     value: String(item.id)
   }));
 }
+
+export function searchPendingRedemptionChoices(guildId, query = '') {
+  const rows = db.prepare(`SELECT r.id,r.user_id,i.name,i.cost_points
+    FROM reward_redemptions r JOIN reward_items i ON i.id=r.item_id
+    WHERE r.guild_id=? AND r.status='pending'
+      AND (LOWER(i.name) LIKE LOWER(?) OR CAST(r.id AS TEXT)=?)
+    ORDER BY r.id ASC LIMIT 25`).all(guildId, `%${query}%`, query);
+  return rows.map(row => ({
+    name: `#${row.id} · ${row.name} — ${row.cost_points.toLocaleString()} pts · Member ${row.user_id.slice(-4)}`.slice(0, 100),
+    value: String(row.id)
+  }));
+}
