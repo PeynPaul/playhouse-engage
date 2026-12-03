@@ -68,7 +68,7 @@ export async function handleSocialQuestCommand(interaction, client) {
           `**How to join:** Complete your actions, then use \`/social-submit campaign_id:${id}\`.`,
           'Points are credited immediately based on your self-reported actions. One claim per member.',
           `**Deadline:** ${endsAt.toLocaleString('en-PH', { timeZone: config.timeZone || 'Asia/Manila' })} (in ${deadline})`
-        ].join('\\n'))
+        ].join('\n')
         .setFooter({text:`PlayHouse Engage • Social Quest #${id}`})
         .setTimestamp(new Date());
       await channel.send({embeds:[embed]});
