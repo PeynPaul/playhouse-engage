@@ -7,7 +7,7 @@ export const commandDefinitions = [
   new SlashCommandBuilder().setName('daily').setDescription('Claim your daily PlayHouse points'),
   new SlashCommandBuilder().setName('missions').setDescription('View available engagement missions'),
   new SlashCommandBuilder().setName('mission-claim').setDescription('Submit a mission claim for review')
-    .addIntegerOption(o => o.setName('id').setDescription('Mission ID').setMinValue(1).setRequired(true))
+    .addStringOption(o => o.setName('mission').setDescription('Choose an open mission').setRequired(true).setAutocomplete(true))
     .addStringOption(o => o.setName('proof').setDescription('Link or short proof (if required)').setMaxLength(1000).setRequired(false)),
   new SlashCommandBuilder().setName('mission-create').setDescription('Create a community mission')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
