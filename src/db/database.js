@@ -83,3 +83,39 @@ CREATE TABLE IF NOT EXISTS reward_redemptions (
 export function ensureMember(guildId, userId) {
   db.prepare(`INSERT OR IGNORE INTO members (guild_id, user_id) VALUES (?, ?)`).run(guildId, userId);
 }
+
+
+// Social Quest: submissions are reviewed by staff; no X API or scraping is used.
+db.exec(`
+CREATE TABLE IF NOT EXISTS social_campaigns (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  guild_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  post_url TEXT NOT NULL,
+  like_points INTEGER NOT NULL DEFAULT 0,
+  repost_points INTEGER NOT NULL DEFAULT 0,
+  comment_points INTEGER NOT NULL DEFAULT 0,
+  bonus_points INTEGER NOT NULL DEFAULT 0,
+  ends_at TEXT,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_by TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS social_claims (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  campaign_id INTEGER NOT NULL REFERENCES social_campaigns(id),
+  guild_id TEXT NOT NULL,
+  user_id TEXT NOT NULL,
+  x_username TEXT NOT NULL,
+  actions TEXT NOT NULL,
+  proof_url TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  awarded_points INTEGER NOT NULL DEFAULT 0,
+  reviewed_by TEXT,
+  reviewed_at TEXT,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(campaign_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_social_claims_pending ON social_claims(guild_id,status,created_at);
+CREATE INDEX IF NOT EXISTS idx_social_claims_campaign ON social_claims(guild_id,campaign_id,status);
+`);
