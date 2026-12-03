@@ -1,0 +1,79 @@
+import { Client, Events, GatewayIntentBits, EmbedBuilder } from 'discord.js';
+import { config } from './config.js';
+import { getProfile, getLeaderboard, claimDaily, awardPoints } from './services/economy.js';
+import { createMission, listMissions, claimMission, reviewMission, listPendingClaims } from './services/missions.js';
+import { createReward, listRewards, redeemReward, listPendingRedemptions } from './services/shop.js';
+import { registerMessageCreate } from './events/messageCreate.js';
+import './db/database.js';
+
+const client = new Client({
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages]
+});
+
+registerMessageCreate(client);
+
+client.once(Events.ClientReady, ready => {
+  console.log(`PlayHouse Engage online as ${ready.user.tag}`);
+});
+
+client.on(Events.InteractionCreate, async interaction => {
+  if (!interaction.isChatInputCommand() || !interaction.guildId) return;
+  try {
+    if (interaction.commandName === 'profile') {
+      const target = interaction.options.getUser('member') || interaction.user;
+      const p = getProfile(interaction.guildId, target.id);
+      const level = Math.floor(Math.sqrt(p.xp / 100));
+      const embed = new EmbedBuilder().setColor(0xF97316).setTitle(`${target.username}'s PlayHouse Profile`)
+        .setThumbnail(target.displayAvatarURL()).addFields(
+          { name: 'Level', value: String(level), inline: true },
+          { name: 'XP', value: p.xp.toLocaleString(), inline: true },
+          { name: 'Points', value: p.points.toLocaleString(), inline: true },
+          { name: 'Messages', value: p.message_count.toLocaleString(), inline: true }
+        ).setFooter({ text: 'PlayHouse Engage' });
+      return interaction.reply({ embeds: [embed] });
+    }
+
+    if (interaction.commandName === 'leaderboard') {
+      const rows = getLeaderboard(interaction.guildId, 10);
+      if (!rows.length) return interaction.reply('No engagement data yet. Start chatting to appear here!');
+      const lines = await Promise.all(rows.map(async (r, i) => {
+        let name = `<@${r.user_id}>`;
+        try { const u = await client.users.fetch(r.user_id); name = u.username; } catch {}
+        return `**${i + 1}. ${name}** — ${r.xp.toLocaleString()} XP · ${r.points.toLocaleString()} points`;
+      }));
+      const embed = new EmbedBuilder().setColor(0xF97316).setTitle('🏆 PlayHouse Leaderboard')
+        .setDescription(lines.join('\n')).setFooter({ text: 'Ranked by total XP' });
+      return interaction.reply({ embeds: [embed] });
+    }
+
+    if (interaction.commandName === 'daily') {
+      const result = claimDaily(interaction.guildId, interaction.user.id, config.dailyRewardPoints);
+      if (!result.ok) return interaction.reply({ content: `You already claimed today's reward. Balance: **${result.balance} points**.`, ephemeral: true });
+      return interaction.reply({ content: `🎁 You claimed **${config.dailyRewardPoints} points**! New balance: **${result.balance} points**.` });
+    }
+
+    if (interaction.commandName === 'missions') {
+      const embed = new EmbedBuilder().setColor(0xF97316).setTitle('🎯 PlayHouse Missions')
+        .setDescription('**Starter missions are coming online.**\n\n• Be active in community chat — XP\n• Claim your daily reward — points\n• Join an official PlayHouse event — event points\n\nMission completion tracking will be added in the next development phase.');
+      return interaction.reply({ embeds: [embed], ephemeral: true });
+    }
+
+    if (interaction.commandName === 'admin-award') {
+      if (!interaction.memberPermissions?.has('ManageGuild')) {
+        return interaction.reply({ content: 'You need Manage Server permission to use this command.', ephemeral: true });
+      }
+      const member = interaction.options.getUser('member', true);
+      const amount = interaction.options.getInteger('amount', true);
+      const reason = interaction.options.getString('reason', true);
+      awardPoints(interaction.guildId, member.id, amount, reason, interaction.user.id);
+      return interaction.reply(`✅ Awarded **${amount} points** to ${member}. Reason: ${reason}`);
+    }
+  } catch (error) {
+    console.error('Command error:', error);
+    const payload = { content: 'Something went wrong. Please try again or contact a PlayHouse admin.', ephemeral: true };
+    if (interaction.replied || interaction.deferred) await interaction.followUp(payload);
+    else await interaction.reply(payload);
+  }
+});
+
+client.login(config.token);

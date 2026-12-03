@@ -1,0 +1,18 @@
+import 'dotenv/config';
+
+const required = ['DISCORD_TOKEN', 'DISCORD_CLIENT_ID', 'DISCORD_GUILD_ID'];
+for (const key of required) {
+  if (!process.env[key]) throw new Error(`Missing ${key}. Copy .env.example to .env and fill it in.`);
+}
+
+export const config = {
+  token: process.env.DISCORD_TOKEN,
+  clientId: process.env.DISCORD_CLIENT_ID,
+  guildId: process.env.DISCORD_GUILD_ID,
+  announcementChannelId: process.env.ANNOUNCEMENT_CHANNEL_ID || null,
+  xpMin: Number(process.env.XP_MIN || 10),
+  xpMax: Number(process.env.XP_MAX || 18),
+  xpCooldownSeconds: Number(process.env.XP_COOLDOWN_SECONDS || 60),
+  dailyXpCap: Number(process.env.DAILY_XP_CAP || 250),
+  dailyRewardPoints: Number(process.env.DAILY_REWARD_POINTS || 25)
+};
