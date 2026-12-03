@@ -1,7 +1,7 @@
 import { EmbedBuilder } from 'discord.js';
 import { config } from '../config.js';
 import {
-  createSocialCampaign, listSocialCampaigns, submitSocialClaim, getSocialLeaderboard
+  createSocialCampaign, listSocialCampaigns, submitSocialClaim, getSocialLeaderboard, getSocialSubmissions
 } from '../services/socialQuest.js';
 
 function isAdmin(interaction) {
@@ -13,7 +13,7 @@ export async function handleSocialQuestCommand(interaction, client) {
   const guildId = interaction.guildId;
   if (!name.startsWith('social-')) return false;
 
-  if (['social-create'].includes(name) && !isAdmin(interaction)) {
+  if (['social-create', 'social-submissions'].includes(name) && !isAdmin(interaction)) {
     await interaction.reply({content:'You need Manage Server permission to use this command.',ephemeral:true});
     return true;
   }
@@ -109,11 +109,31 @@ export async function handleSocialQuestCommand(interaction, client) {
     if (interaction.options.getBoolean('liked',true)) actions.push('like');
     if (interaction.options.getBoolean('reposted',true)) actions.push('repost');
     if (interaction.options.getBoolean('commented',true)) actions.push('comment');
+    const proof = interaction.options.getAttachment('proof', true);
+    if (!proof.contentType?.startsWith('image/')) {
+      await interaction.reply({ content: 'Please upload an image screenshot (PNG, JPG, or WEBP).', ephemeral: true });
+      return true;
+    }
     const result = submitSocialClaim(guildId,
       Number.parseInt(interaction.options.getString('campaign',true),10), interaction.user.id,
-      interaction.options.getString('x_username',true), actions,
-      interaction.options.getString('proof_url',true));
+      interaction.options.getString('x_username',true), actions, proof.url);
     await interaction.reply({content:result.ok ? `🎉 ${result.message} Your new balance is shown in /profile.` : `⚠️ ${result.message}`,ephemeral:true});
+    return true;
+  }
+
+  if (name === 'social-submissions') {
+    const campaignId = Number.parseInt(interaction.options.getString('campaign',true),10);
+    const submissions = getSocialSubmissions(guildId, campaignId, 10);
+    if (!submissions.length) {
+      await interaction.reply({ content: 'No screenshot submissions found for this campaign yet.', ephemeral: true });
+      return true;
+    }
+    const embeds = submissions.slice(0, 10).map(row => new EmbedBuilder()
+      .setColor(0xF97316)
+      .setTitle(`Social Quest Submission · ${row.campaign_title}`)
+      .setDescription(`**Member:** <@${row.user_id}> (@${row.x_username})\\n**Actions:** ${row.actions.join(', ')}\\n**Points awarded:** ${row.awarded_points}\\n**Submitted:** ${row.created_at}`)
+      .setImage(row.proof_url));
+    await interaction.reply({ content: `Showing ${submissions.length} latest screenshot submission(s).`, embeds, ephemeral: true });
     return true;
   }
 
