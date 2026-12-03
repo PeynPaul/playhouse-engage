@@ -1,7 +1,6 @@
 import { Client, Events, GatewayIntentBits, EmbedBuilder } from 'discord.js';
 import { config } from './config.js';
 import { getProfile, getLeaderboard, claimDaily, awardPoints } from './services/economy.js';
-import { createMission, listMissions, claimMission, reviewMission, listPendingClaims, searchMissionChoices } from './services/missions.js';
 import { createReward, listRewards, redeemReward, listPendingRedemptions, reviewRedemption, searchRewardChoices } from './services/shop.js';
 import { registerMessageCreate } from './events/messageCreate.js';
 import { registerVoiceXp } from './events/voiceXp.js';
@@ -27,13 +26,6 @@ client.on(Events.InteractionCreate, async interaction => {
         await interaction.respond(searchRewardChoices(interaction.guildId, interaction.options.getFocused()));
       } catch (error) {
         console.error('Shop autocomplete error:', error);
-        await interaction.respond([]);
-      }
-    } else if (interaction.commandName === 'mission-claim' && interaction.options.getFocused(true).name === 'mission') {
-      try {
-        await interaction.respond(searchMissionChoices(interaction.guildId, interaction.options.getFocused()));
-      } catch (error) {
-        console.error('Mission autocomplete error:', error);
         await interaction.respond([]);
       }
     }
@@ -146,42 +138,6 @@ client.on(Events.InteractionCreate, async interaction => {
       const result = claimDaily(interaction.guildId, interaction.user.id, config.dailyRewardPoints);
       if (!result.ok) return interaction.reply({ content: `You already claimed today's reward. Balance: **${result.balance} points**.`, ephemeral: true });
       return interaction.reply({ content: `🎁 You claimed **${config.dailyRewardPoints} points**! New balance: **${result.balance} points**.` });
-    }
-
-    if (interaction.commandName === 'mission-create') {
-      if (!interaction.memberPermissions?.has('ManageGuild')) return interaction.reply({ content: 'You need Manage Server permission to use this command.', ephemeral: true });
-      const id = createMission(interaction.guildId, interaction.options.getString('title', true), interaction.options.getString('description', true), interaction.options.getInteger('points', true), interaction.user.id);
-      return interaction.reply({ content: `✅ Mission **#${id}** created! Members can find it with /missions.`, ephemeral: true });
-    }
-
-    if (interaction.commandName === 'missions') {
-      const rows = listMissions(interaction.guildId);
-      if (!rows.length) return interaction.reply({ content: 'There are no open missions right now. Check back soon!', ephemeral: true });
-      const lines = rows.map(m => `**${m.title}** — **${m.reward_points.toLocaleString()} points**\\n${m.description}`);
-      const embed = new EmbedBuilder().setColor(0xF97316).setTitle('🎯 Open PlayHouse Missions')
-        .setDescription(lines.join('\\n\\n').slice(0, 4000))
-        .setFooter({ text: 'Use /mission-claim and select a mission from the dropdown.' });
-      return interaction.reply({ embeds: [embed], ephemeral: true });
-    }
-
-    if (interaction.commandName === 'mission-claim') {
-      const result = claimMission(interaction.guildId, Number.parseInt(interaction.options.getString('mission', true), 10), interaction.user.id, interaction.options.getString('proof') || '');
-      return interaction.reply({ content: result.ok ? `✅ ${result.message}` : `⚠️ ${result.message}`, ephemeral: true });
-    }
-
-    if (interaction.commandName === 'mission-pending') {
-      if (!interaction.memberPermissions?.has('ManageGuild')) return interaction.reply({ content: 'You need Manage Server permission to use this command.', ephemeral: true });
-      const rows = listPendingClaims(interaction.guildId);
-      if (!rows.length) return interaction.reply({ content: 'There are no pending mission claims.', ephemeral: true });
-      const lines = rows.map(r => `**Claim #${r.id}** · <@${r.user_id}> — ${r.title} (${r.reward_points.toLocaleString()} points)\\nProof: ${r.proof || 'Not provided'}`);
-      const embed = new EmbedBuilder().setColor(0xF97316).setTitle('📋 Pending Mission Claims').setDescription(lines.join('\\n\\n').slice(0, 4000));
-      return interaction.reply({ embeds: [embed] });
-    }
-
-    if (interaction.commandName === 'mission-review') {
-      if (!interaction.memberPermissions?.has('ManageGuild')) return interaction.reply({ content: 'You need Manage Server permission to use this command.', ephemeral: true });
-      const result = reviewMission(interaction.guildId, interaction.options.getInteger('claim_id', true), interaction.user.id, interaction.options.getBoolean('approve', true));
-      return interaction.reply({ content: result.ok ? `✅ ${result.message}` : `⚠️ ${result.message}`, ephemeral: true });
     }
 
     if (interaction.commandName === 'admin-award') {

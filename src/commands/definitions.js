@@ -5,15 +5,6 @@ export const commandDefinitions = [
     .addUserOption(o => o.setName('member').setDescription('Member to view').setRequired(false)),
   new SlashCommandBuilder().setName('leaderboard').setDescription('View the PlayHouse XP leaderboard'),
   new SlashCommandBuilder().setName('daily').setDescription('Claim your daily PlayHouse points'),
-  new SlashCommandBuilder().setName('missions').setDescription('View available engagement missions'),
-  new SlashCommandBuilder().setName('mission-claim').setDescription('Submit a mission claim for review')
-    .addStringOption(o => o.setName('mission').setDescription('Choose an open mission').setRequired(true).setAutocomplete(true))
-    .addStringOption(o => o.setName('proof').setDescription('Link or short proof (if required)').setMaxLength(1000).setRequired(false)),
-  new SlashCommandBuilder().setName('mission-create').setDescription('Create a community mission')
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addStringOption(o => o.setName('title').setDescription('Mission title').setMaxLength(80).setRequired(true))
-    .addStringOption(o => o.setName('description').setDescription('Mission instructions').setMaxLength(500).setRequired(true))
-    .addIntegerOption(o => o.setName('points').setDescription('Points on approval').setMinValue(0).setMaxValue(100000).setRequired(true)),
   new SlashCommandBuilder().setName('reward-create').setDescription('Add an item to the points shop')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addStringOption(o => o.setName('name').setDescription('Reward name').setMaxLength(80).setRequired(true))
@@ -23,12 +14,6 @@ export const commandDefinitions = [
   new SlashCommandBuilder().setName('shop').setDescription('Browse available PlayHouse rewards'),
   new SlashCommandBuilder().setName('buy').setDescription('Buy a reward using points')
     .addStringOption(o => o.setName('reward').setDescription('Choose a reward from the shop').setRequired(true).setAutocomplete(true)),
-  new SlashCommandBuilder().setName('mission-review').setDescription('Approve or reject a mission claim')
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addIntegerOption(o => o.setName('claim_id').setDescription('Claim ID').setMinValue(1).setRequired(true))
-    .addBooleanOption(o => o.setName('approve').setDescription('Approve this claim?').setRequired(true)),
-  new SlashCommandBuilder().setName('mission-pending').setDescription('List pending mission claims')
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
   new SlashCommandBuilder().setName('redemptions').setDescription('List pending reward redemptions')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
   new SlashCommandBuilder().setName('redemption-review').setDescription('Approve or reject a reward redemption')
