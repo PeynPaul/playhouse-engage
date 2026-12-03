@@ -39,8 +39,7 @@ export const commandDefinitions = [
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addUserOption(o => o.setName('member').setDescription('Member receiving points').setRequired(true))
     .addIntegerOption(o => o.setName('amount').setDescription('Points to award').setMinValue(1).setMaxValue(100000).setRequired(true))
-    .addStringOption(o => o.setName('reason').setDescription('Reason for the award').setMaxLength(250).setRequired(true))
-
+    .addStringOption(o => o.setName('reason').setDescription('Reason for the award').setMaxLength(250).setRequired(true)),
   new SlashCommandBuilder().setName('social-create').setDescription('Create a manual-verification X engagement campaign')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addStringOption(o => o.setName('title').setDescription('Campaign title').setMaxLength(80).setRequired(true))
