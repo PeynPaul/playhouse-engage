@@ -1,7 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
 import {
-  createSocialCampaign, listSocialCampaigns, submitSocialClaim,
-  listPendingSocialClaims, reviewSocialClaim, getSocialLeaderboard
+  createSocialCampaign, listSocialCampaigns, submitSocialClaim, getSocialLeaderboard
 } from '../services/socialQuest.js';
 
 function isAdmin(interaction) {
@@ -13,7 +12,7 @@ export async function handleSocialQuestCommand(interaction, client) {
   const guildId = interaction.guildId;
   if (!name.startsWith('social-')) return false;
 
-  if (['social-create','social-pending','social-review'].includes(name) && !isAdmin(interaction)) {
+  if (['social-create'].includes(name) && !isAdmin(interaction)) {
     await interaction.reply({content:'You need Manage Server permission to use this command.',ephemeral:true});
     return true;
   }
@@ -46,7 +45,7 @@ export async function handleSocialQuestCommand(interaction, client) {
         `All three bonus: ${c.bonus_points}`,
         c.ends_at ? `Ends: ${c.ends_at}` : 'No deadline'
       ].join('\n')).join('\n\n').slice(0,4000))
-      .setFooter({text:'Submit once per campaign with /social-submit. Admins verify proof manually.'});
+      .setFooter({text:'Submit once per campaign. Points are credited immediately based on self-reported actions.'});
     await interaction.reply({embeds:[embed],ephemeral:true});
     return true;
   }
@@ -60,27 +59,7 @@ export async function handleSocialQuestCommand(interaction, client) {
       interaction.options.getInteger('campaign_id',true), interaction.user.id,
       interaction.options.getString('x_username',true), actions,
       interaction.options.getString('proof_url',true));
-    await interaction.reply({content:result.ok ? `✅ Submission **#${result.claimId}** received. It is pending staff review.` : `⚠️ ${result.message}`,ephemeral:true});
-    return true;
-  }
-
-  if (name === 'social-pending') {
-    const rows = listPendingSocialClaims(guildId);
-    if (!rows.length) {
-      await interaction.reply({content:'No pending Social Quest submissions.',ephemeral:true});
-      return true;
-    }
-    const text = rows.map(c => `**#${c.id} — ${c.campaign_title}**\nMember: <@${c.user_id}> · X: @${c.x_username}\nActions: ${c.actions.join(', ')}\nProof: ${c.proof_url}\nReview: /social-review claim_id:${c.id} approve:true/false`).join('\n\n');
-    await interaction.reply({content:text.slice(0,1900),ephemeral:true});
-    return true;
-  }
-
-  if (name === 'social-review') {
-    const result = reviewSocialClaim(guildId,
-      interaction.options.getInteger('claim_id',true), interaction.user.id,
-      interaction.options.getBoolean('approve',true));
-    await interaction.reply({content:result.ok ? `✅ ${result.message}` : `⚠️ ${result.message}`,ephemeral:true});
-
+    await interaction.reply({content:result.ok ? `🎉 ${result.message} Your new balance is shown in /profile.` : `⚠️ ${result.message}`,ephemeral:true});
     return true;
   }
 
@@ -88,7 +67,7 @@ export async function handleSocialQuestCommand(interaction, client) {
     const campaignId = interaction.options.getInteger('campaign_id',true);
     const rows = getSocialLeaderboard(guildId,campaignId,10);
     if (!rows.length) {
-      await interaction.reply({content:'No approved submissions for this campaign yet.',ephemeral:true});
+      await interaction.reply({content:'No Social Quest submissions for this campaign yet.',ephemeral:true});
       return true;
     }
     const lines = rows.map((r,i)=>`**${i+1}. <@${r.user_id}>** (@${r.x_username}) — ${r.points} points`);

@@ -66,18 +66,37 @@ export function submitSocialClaim(guildId, campaignId, userId, xUsername, action
   const proof = normalizeProofUrl(proofUrl);
   const selected = [...new Set(actions || [])].filter(action => ACTIONS.includes(action));
   if (!selected.length) throw new Error('Select at least one action: like, repost or comment.');
+
+  // Trust-based mode: award immediately from the member's self-reported actions.
+  // No X API, scraping, or independent verification is performed.
+  const rewardMap = { like:campaign.like_points, repost:campaign.repost_points, comment:campaign.comment_points };
+  const actionPoints = selected.reduce((sum, action) => sum + (rewardMap[action] || 0), 0);
+  const bonusPoints = ACTIONS.every(action => selected.includes(action)) ? campaign.bonus_points : 0;
+  const totalPoints = actionPoints + bonusPoints;
+
   try {
-    const result = db.prepare(`
-      INSERT INTO social_claims (campaign_id,guild_id,user_id,x_username,actions,proof_url)
-      VALUES (?,?,?,?,?,?)
-    `).run(campaignId,guildId,userId,username,JSON.stringify(selected),proof);
-    return { ok:true, claimId:Number(result.lastInsertRowid), message:'Your Social Quest submission is pending admin verification.' };
+    const tx = db.transaction(() => {
+      ensureMember(guildId,userId);
+      const result = db.prepare(`
+        INSERT INTO social_claims
+          (campaign_id,guild_id,user_id,x_username,actions,proof_url,status,awarded_points,reviewed_by,reviewed_at)
+        VALUES (?,?,?,?,?,?,'approved',?,?,CURRENT_TIMESTAMP)
+      `).run(campaignId,guildId,userId,username,JSON.stringify(selected),proof,totalPoints,userId);
+      if (totalPoints > 0) {
+        db.prepare(`UPDATE members SET points=points+?,updated_at=CURRENT_TIMESTAMP WHERE guild_id=? AND user_id=?`)
+          .run(totalPoints,guildId,userId);
+        db.prepare(`INSERT INTO point_ledger (guild_id,user_id,amount,reason,actor_id) VALUES (?,?,?,?,?)`)
+          .run(guildId,userId,totalPoints,`Social Quest #${campaignId}: ${campaign.title} (self-reported)`,userId);
+      }
+      return Number(result.lastInsertRowid);
+    });
+    const claimId = tx();
+    return { ok:true, claimId, points:totalPoints, message:`Submission accepted. ${totalPoints} points credited immediately.` };
   } catch (error) {
-    if (String(error.message).includes('UNIQUE')) return { ok:false, message:'You have already submitted this campaign. Each member can submit once.' };
+    if (String(error.message).includes('UNIQUE')) return { ok:false, message:'You have already claimed this campaign. Each member can earn once.' };
     throw error;
   }
 }
-
 export function listPendingSocialClaims(guildId) {
   return db.prepare(`
     SELECT c.id,c.user_id,c.x_username,c.actions,c.proof_url,c.created_at,
