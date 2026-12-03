@@ -79,7 +79,7 @@ export async function handleSocialQuestCommand(interaction, client) {
     }
 
     const reply = announcementPosted
-      ? `✅ Social Quest **#${id}** created and announced in <#${config.announcementChannelId}>! Members can use /social-quests and /social-submit.`
+      ? `✅ Social Quest created and announced in <#${config.announcementChannelId}>! Members can use /social-quests and /social-submit.`
       : `⚠️ Social Quest was created, but the announcement could not be posted. Check the bot's channel access and Send Messages / Embed Links permissions. ${announcementError?.message || ''}`;
     await interaction.editReply({content:reply});
     return true;
@@ -125,7 +125,7 @@ export async function handleSocialQuestCommand(interaction, client) {
       return true;
     }
     const lines = rows.map((r,i)=>`**${i+1}. <@${r.user_id}>** (@${r.x_username}) — ${r.points} points`);
-    const embed = new EmbedBuilder().setColor(0xF97316).setTitle(`🏆 Social Quest Leaderboard #${campaignId}`).setDescription(lines.join('\n'));
+    const embed = new EmbedBuilder().setColor(0xF97316).setTitle('🏆 Social Quest Leaderboard').setDescription(lines.join('\n'));
     await interaction.reply({embeds:[embed]});
     return true;
   }
