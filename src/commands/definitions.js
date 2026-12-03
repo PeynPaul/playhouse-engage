@@ -22,7 +22,7 @@ export const commandDefinitions = [
     .addIntegerOption(o => o.setName('stock').setDescription('Available stock; omit for unlimited').setMinValue(0).setRequired(false)),
   new SlashCommandBuilder().setName('shop').setDescription('Browse available PlayHouse rewards'),
   new SlashCommandBuilder().setName('buy').setDescription('Buy a reward using points')
-    .addIntegerOption(o => o.setName('id').setDescription('Reward item ID').setMinValue(1).setRequired(true)),
+    .addStringOption(o => o.setName('reward').setDescription('Choose a reward from the shop').setRequired(true).setAutocomplete(true)),
   new SlashCommandBuilder().setName('mission-review').setDescription('Approve or reject a mission claim')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addIntegerOption(o => o.setName('claim_id').setDescription('Claim ID').setMinValue(1).setRequired(true))

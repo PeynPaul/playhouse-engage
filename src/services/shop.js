@@ -52,3 +52,13 @@ export function reviewRedemption(guildId, redemptionId, reviewerId, approve) {
   tx();
   return { ok:true, message: approve ? 'Redemption approved. Coordinate prize fulfillment with the member.' : 'Redemption rejected and points refunded.' };
 }
+
+export function searchRewardChoices(guildId, query = '') {
+  const rows = db.prepare(`SELECT id,name,cost_points,stock FROM reward_items
+    WHERE guild_id=? AND active=1 AND (LOWER(name) LIKE LOWER(?) OR CAST(id AS TEXT)=?)
+    ORDER BY id DESC LIMIT 25`).all(guildId, `%${query}%`, query);
+  return rows.map(item => ({
+    name: `#${item.id} · ${item.name} — ${item.cost_points.toLocaleString()} pts${item.stock === null ? '' : ` · Stock: ${item.stock}`}`.slice(0, 100),
+    value: String(item.id)
+  }));
+}

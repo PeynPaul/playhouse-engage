@@ -2,7 +2,7 @@ import { Client, Events, GatewayIntentBits, EmbedBuilder } from 'discord.js';
 import { config } from './config.js';
 import { getProfile, getLeaderboard, claimDaily, awardPoints } from './services/economy.js';
 import { createMission, listMissions, claimMission, reviewMission, listPendingClaims } from './services/missions.js';
-import { createReward, listRewards, redeemReward, listPendingRedemptions, reviewRedemption } from './services/shop.js';
+import { createReward, listRewards, redeemReward, listPendingRedemptions, reviewRedemption, searchRewardChoices } from './services/shop.js';
 import { registerMessageCreate } from './events/messageCreate.js';
 import { registerVoiceXp } from './events/voiceXp.js';
 import './db/database.js';
@@ -20,7 +20,20 @@ client.once(Events.ClientReady, ready => {
 });
 
 client.on(Events.InteractionCreate, async interaction => {
-  if (!interaction.isChatInputCommand() || !interaction.guildId) return;
+  if (!interaction.guildId) return;
+  if (interaction.isAutocomplete()) {
+    if (interaction.commandName === 'buy' && interaction.options.getFocused(true).name === 'reward') {
+      try {
+        const choices = searchRewardChoices(interaction.guildId, interaction.options.getFocused());
+        await interaction.respond(choices);
+      } catch (error) {
+        console.error('Shop autocomplete error:', error);
+        await interaction.respond([]);
+      }
+    }
+    return;
+  }
+  if (!interaction.isChatInputCommand()) return;
   try {
     if (await handleSocialQuestCommand(interaction, client)) return;
     if (interaction.commandName === 'profile') {
@@ -75,14 +88,14 @@ client.on(Events.InteractionCreate, async interaction => {
       );
       const embed = new EmbedBuilder().setColor(0xF97316).setTitle('🛍️ PlayHouse Rewards Shop')
         .setDescription(lines.join('\\n\\n').slice(0, 4000))
-        .setFooter({ text: 'Use /buy with the reward ID to purchase a reward.' });
+        .setFooter({ text: 'Use /buy and select a reward from the dropdown.' });
       return interaction.reply({ embeds: [embed], ephemeral: true });
     }
 
     if (interaction.commandName === 'buy') {
       const result = redeemReward(
         interaction.guildId,
-        interaction.options.getInteger('id', true),
+        Number.parseInt(interaction.options.getString('reward', true), 10),
         interaction.user.id
       );
       return interaction.reply({
