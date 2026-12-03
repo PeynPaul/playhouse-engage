@@ -50,7 +50,11 @@ export function reviewRedemption(guildId, redemptionId, reviewerId, approve) {
     }
   });
   tx();
-  return { ok:true, message: approve ? 'Redemption approved. Coordinate prize fulfillment with the member.' : 'Redemption rejected and points refunded.' };
+  return {
+    ok: true,
+    message: approve ? 'Redemption approved. The member can now claim the reward through the ticket system.' : 'Redemption rejected and points refunded.',
+    redemption: { id: row.id, userId: row.user_id, rewardName: row.name, costPoints: row.cost_points }
+  };
 }
 
 export function searchRewardChoices(guildId, query = '') {
