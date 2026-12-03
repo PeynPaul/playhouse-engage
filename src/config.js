@@ -10,6 +10,7 @@ export const config = {
   clientId: process.env.DISCORD_CLIENT_ID,
   guildId: process.env.DISCORD_GUILD_ID,
   announcementChannelId: process.env.ANNOUNCEMENT_CHANNEL_ID || '1577992089071919204',
+  redemptionAnnouncementChannelId: process.env.REDEMPTION_ANNOUNCEMENT_CHANNEL_ID || '1578019467051540531',
   generalChatChannelId: process.env.GENERAL_CHAT_CHANNEL_ID || '1562288434603622532',
   voiceXpChannelId: process.env.VOICE_XP_CHANNEL_ID || '1562288434603622533',
   voiceXpIntervalSeconds: 300,
