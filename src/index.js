@@ -22,7 +22,7 @@ client.once(Events.ClientReady, ready => {
 client.on(Events.InteractionCreate, async interaction => {
   if (!interaction.guildId) return;
   if (interaction.isAutocomplete()) {
-    if (interaction.commandName.startsWith('social-') && ['campaign', ''].includes(interaction.options.getFocused(true).name)) {
+    if (interaction.commandName.startsWith('social-') && interaction.options.getFocused(true).name === 'campaign') {
       try {
         await interaction.respond(searchSocialCampaignChoices(interaction.guildId, interaction.options.getFocused()));
       } catch (error) {
