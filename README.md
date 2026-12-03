@@ -54,3 +54,13 @@ npm start
 - SQLite is used to make the starter easy to run. Before a larger public rollout, migrate to PostgreSQL and add backups, migrations, dashboard authentication, rate limiting, and audit review.
 - XP is awarded for message events, not message content. A cooldown and daily cap reduce spam incentives, but staff should tune these values to fit PlayHouse.
 - Social tasks (X, referrals, external campaigns), voice rewards, raffle draws, wallet integrations and cash/crypto payouts are planned modules, not yet active in this starter.
+
+
+## Social Quest (manual verification, no X API)
+- Admins create campaigns with an X post URL and point values for likes, reposts, replies, plus an all-actions bonus.
+- Members submit their X username, selected actions, and a public proof URL using `/social-submit`.
+- Staff inspect the proof and the actual X post, then approve or reject each submission.
+- Approval automatically credits the member's points and writes to the point ledger.
+- A member can submit only once per campaign; claims are unique by campaign and Discord user.
+- Commands: `/social-create`, `/social-quests`, `/social-submit`, `/social-pending`, `/social-review`, `/social-leaderboard`.
+- This module does not call X APIs, scrape X, or log into X accounts. Proof is reviewed by staff and screenshots/links are not independently authenticated.
