@@ -44,11 +44,12 @@ export const commandDefinitions = [
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addStringOption(o => o.setName('title').setDescription('Campaign title').setMaxLength(80).setRequired(true))
     .addStringOption(o => o.setName('post_url').setDescription('Public X post URL').setMaxLength(300).setRequired(true))
-    .addIntegerOption(o => o.setName('like_points').setDescription('Points for a verified like').setMinValue(0).setMaxValue(100000).setRequired(true))
-    .addIntegerOption(o => o.setName('repost_points').setDescription('Points for a verified repost').setMinValue(0).setMaxValue(100000).setRequired(true))
-    .addIntegerOption(o => o.setName('comment_points').setDescription('Points for a verified reply').setMinValue(0).setMaxValue(100000).setRequired(true))
-    .addIntegerOption(o => o.setName('bonus_points').setDescription('Bonus for all three actions').setMinValue(0).setMaxValue(100000).setRequired(true))
-    .addStringOption(o => o.setName('deadline').setDescription('Optional ISO date/time, e.g. 2027-01-01T23:59:00+08:00').setMaxLength(40).setRequired(false)),
+    .addStringOption(o => o.setName('deadline').setDescription('How long the campaign stays active').setRequired(true)
+      .addChoices(
+        { name: '24 hours', value: '24h' },
+        { name: '48 hours', value: '48h' },
+        { name: '72 hours', value: '72h' }
+      )),
   new SlashCommandBuilder().setName('social-quests').setDescription('View active Social Quest campaigns'),
   new SlashCommandBuilder().setName('social-submit').setDescription('Submit your X engagement and receive points instantly')
     .addIntegerOption(o => o.setName('campaign_id').setDescription('Campaign ID').setMinValue(1).setRequired(true))
