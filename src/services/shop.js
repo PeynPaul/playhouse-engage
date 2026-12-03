@@ -25,7 +25,7 @@ export function redeemReward(guildId,itemId,userId) {
       .run(guildId,userId,-item.cost_points,`Redeemed: ${item.name}`,'SYSTEM');
   });
   tx();
-  return { ok:true, message:`Redemption submitted for **${item.name}**. An admin will coordinate fulfillment.` };
+  return { ok:true, message:`Purchase request submitted for **${item.name}**. An admin will coordinate fulfillment.` };
 }
 export function listPendingRedemptions(guildId) {
   return db.prepare(`SELECT r.id,r.user_id,r.created_at,i.name,i.cost_points
