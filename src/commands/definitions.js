@@ -40,4 +40,30 @@ export const commandDefinitions = [
     .addUserOption(o => o.setName('member').setDescription('Member receiving points').setRequired(true))
     .addIntegerOption(o => o.setName('amount').setDescription('Points to award').setMinValue(1).setMaxValue(100000).setRequired(true))
     .addStringOption(o => o.setName('reason').setDescription('Reason for the award').setMaxLength(250).setRequired(true))
+
+  new SlashCommandBuilder().setName('social-create').setDescription('Create a manual-verification X engagement campaign')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addStringOption(o => o.setName('title').setDescription('Campaign title').setMaxLength(80).setRequired(true))
+    .addStringOption(o => o.setName('post_url').setDescription('Public X post URL').setMaxLength(300).setRequired(true))
+    .addIntegerOption(o => o.setName('like_points').setDescription('Points for a verified like').setMinValue(0).setMaxValue(100000).setRequired(true))
+    .addIntegerOption(o => o.setName('repost_points').setDescription('Points for a verified repost').setMinValue(0).setMaxValue(100000).setRequired(true))
+    .addIntegerOption(o => o.setName('comment_points').setDescription('Points for a verified reply').setMinValue(0).setMaxValue(100000).setRequired(true))
+    .addIntegerOption(o => o.setName('bonus_points').setDescription('Bonus for all three actions').setMinValue(0).setMaxValue(100000).setRequired(true))
+    .addStringOption(o => o.setName('deadline').setDescription('Optional ISO date/time, e.g. 2027-01-01T23:59:00+08:00').setMaxLength(40).setRequired(false)),
+  new SlashCommandBuilder().setName('social-quests').setDescription('View active Social Quest campaigns'),
+  new SlashCommandBuilder().setName('social-submit').setDescription('Submit your X engagement for admin verification')
+    .addIntegerOption(o => o.setName('campaign_id').setDescription('Campaign ID').setMinValue(1).setRequired(true))
+    .addStringOption(o => o.setName('x_username').setDescription('Your X username, without @').setMaxLength(15).setRequired(true))
+    .addBooleanOption(o => o.setName('liked').setDescription('I liked the campaign post').setRequired(true))
+    .addBooleanOption(o => o.setName('reposted').setDescription('I reposted the campaign post').setRequired(true))
+    .addBooleanOption(o => o.setName('commented').setDescription('I replied to the campaign post').setRequired(true))
+    .addStringOption(o => o.setName('proof_url').setDescription('Public link to your X reply or screenshot evidence').setMaxLength(500).setRequired(true)),
+  new SlashCommandBuilder().setName('social-pending').setDescription('View pending Social Quest submissions')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+  new SlashCommandBuilder().setName('social-review').setDescription('Approve or reject a Social Quest submission')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addIntegerOption(o => o.setName('claim_id').setDescription('Submission ID').setMinValue(1).setRequired(true))
+    .addBooleanOption(o => o.setName('approve').setDescription('Approve this submission?').setRequired(true)),
+  new SlashCommandBuilder().setName('social-leaderboard').setDescription('View campaign Social Quest rankings')
+    .addIntegerOption(o => o.setName('campaign_id').setDescription('Campaign ID').setMinValue(1).setRequired(true))
 ].map(command => command.toJSON());

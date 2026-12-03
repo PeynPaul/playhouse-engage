@@ -5,6 +5,7 @@ import { createMission, listMissions, claimMission, reviewMission, listPendingCl
 import { createReward, listRewards, redeemReward, listPendingRedemptions } from './services/shop.js';
 import { registerMessageCreate } from './events/messageCreate.js';
 import './db/database.js';
+import { handleSocialQuestCommand } from './commands/socialQuest.js';
 
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages]
@@ -19,6 +20,7 @@ client.once(Events.ClientReady, ready => {
 client.on(Events.InteractionCreate, async interaction => {
   if (!interaction.isChatInputCommand() || !interaction.guildId) return;
   try {
+    if (await handleSocialQuestCommand(interaction, client)) return;
     if (interaction.commandName === 'profile') {
       const target = interaction.options.getUser('member') || interaction.user;
       const p = getProfile(interaction.guildId, target.id);
