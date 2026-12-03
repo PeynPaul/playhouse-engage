@@ -46,7 +46,8 @@ export async function handleSocialQuestCommand(interaction, client) {
       }
       const embed = new EmbedBuilder()
         .setColor(0xF97316)
-        .setTitle('📣 NEW PLAYHOUSE SOCIAL QUEST!')
+        .setTitle(`📣 NEW PLAYHOUSE SOCIAL QUEST • #${id}`)
+        .addFields({name:'🆔 CAMPAIGN ID',value:`**#${id}**`,inline:true})
         .setDescription([
           `**${title}**`,
           'Support PlayHouse on X and earn points!',
