@@ -29,7 +29,6 @@ export const commandDefinitions = [
     .addStringOption(o => o.setName('reason').setDescription('Reason for the award').setMaxLength(250).setRequired(true)),
   new SlashCommandBuilder().setName('social-create').setDescription('Create an instant-reward X engagement campaign')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addStringOption(o => o.setName('title').setDescription('Campaign title').setMaxLength(80).setRequired(true))
     .addStringOption(o => o.setName('post_url').setDescription('Public X post URL').setMaxLength(300).setRequired(true))
     .addStringOption(o => o.setName('deadline').setDescription('How long the campaign stays active').setRequired(true)
       .addChoices(
