@@ -57,12 +57,6 @@ export const commandDefinitions = [
     .addBooleanOption(o => o.setName('reposted').setDescription('I reposted the campaign post').setRequired(true))
     .addBooleanOption(o => o.setName('commented').setDescription('I replied to the campaign post').setRequired(true))
     .addStringOption(o => o.setName('proof_url').setDescription('Public link to your X reply or screenshot evidence').setMaxLength(500).setRequired(true)),
-  new SlashCommandBuilder().setName('social-pending').setDescription('View pending Social Quest submissions')
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
-  new SlashCommandBuilder().setName('social-review').setDescription('Approve or reject a Social Quest submission')
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addIntegerOption(o => o.setName('claim_id').setDescription('Submission ID').setMinValue(1).setRequired(true))
-    .addBooleanOption(o => o.setName('approve').setDescription('Approve this submission?').setRequired(true)),
   new SlashCommandBuilder().setName('social-leaderboard').setDescription('View campaign Social Quest rankings')
     .addIntegerOption(o => o.setName('campaign_id').setDescription('Campaign ID').setMinValue(1).setRequired(true))
 ].map(command => command.toJSON());
