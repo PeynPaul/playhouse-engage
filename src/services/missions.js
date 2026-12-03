@@ -49,3 +49,13 @@ export function listPendingMissionClaims(guildId) {
     FROM mission_claims c JOIN missions m ON m.id=c.mission_id
     WHERE c.guild_id=? AND c.status='pending' ORDER BY c.id ASC LIMIT 25`).all(guildId);
 }
+
+export function searchMissionChoices(guildId, query = '') {
+  const rows = db.prepare(`SELECT id,title,reward_points FROM missions
+    WHERE guild_id=? AND active=1 AND (LOWER(title) LIKE LOWER(?) OR CAST(id AS TEXT)=?)
+    ORDER BY id DESC LIMIT 25`).all(guildId, `%${query}%`, query);
+  return rows.map(mission => ({
+    name: `#${mission.id} · ${mission.title} — ${mission.reward_points.toLocaleString()} points`.slice(0, 100),
+    value: String(mission.id)
+  }));
+}
