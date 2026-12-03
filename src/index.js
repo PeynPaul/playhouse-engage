@@ -90,7 +90,9 @@ client.on(Events.InteractionCreate, async interaction => {
       const embed = new EmbedBuilder().setColor(0xF97316).setTitle(`${target.username}'s PlayHouse Profile`)
         .setThumbnail(target.displayAvatarURL()).addFields(
           { name: 'Level', value: String(level), inline: true },
-          { name: 'XP', value: p.xp.toLocaleString(), inline: true },
+          { name: 'Total XP', value: p.xp.toLocaleString(), inline: true },
+          { name: 'Chat XP', value: p.chat_xp.toLocaleString(), inline: true },
+          { name: 'Voice XP', value: p.voice_xp.toLocaleString(), inline: true },
           { name: 'Points', value: p.points.toLocaleString(), inline: true },
           { name: 'Messages', value: p.message_count.toLocaleString(), inline: true }
         ).setFooter({ text: 'PlayHouse Engage' });
