@@ -1,6 +1,7 @@
 import { localDay } from './date.js';
 import { db, ensureMember } from '../db/database.js';
-import { config } from '../config.js';\nimport { manilaDateKey } from './time.js';
+import { config } from '../config.js';
+import { manilaDateKey } from './time.js';
 
 export function recordMessage(guildId, userId) {
   const now = Math.floor(Date.now() / 1000);

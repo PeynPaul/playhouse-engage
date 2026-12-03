@@ -21,12 +21,8 @@ export const commandDefinitions = [
     .addIntegerOption(o => o.setName('cost').setDescription('Point cost').setMinValue(1).setMaxValue(1000000).setRequired(true))
     .addIntegerOption(o => o.setName('stock').setDescription('Available stock; omit for unlimited').setMinValue(0).setRequired(false)),
   new SlashCommandBuilder().setName('shop').setDescription('Browse available PlayHouse rewards'),
-  new SlashCommandBuilder().setName('redemptions').setDescription('List reward redemptions awaiting fulfillment')
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
   new SlashCommandBuilder().setName('redeem').setDescription('Redeem a reward using points')
     .addIntegerOption(o => o.setName('id').setDescription('Reward item ID').setMinValue(1).setRequired(true)),
-  new SlashCommandBuilder().setName('mission-pending').setDescription('List mission claims awaiting review')
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
   new SlashCommandBuilder().setName('mission-review').setDescription('Approve or reject a mission claim')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addIntegerOption(o => o.setName('claim_id').setDescription('Claim ID').setMinValue(1).setRequired(true))
