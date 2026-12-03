@@ -75,11 +75,11 @@ client.on(Events.InteractionCreate, async interaction => {
       );
       const embed = new EmbedBuilder().setColor(0xF97316).setTitle('🛍️ PlayHouse Rewards Shop')
         .setDescription(lines.join('\\n\\n').slice(0, 4000))
-        .setFooter({ text: 'Use /redeem with the reward ID to request a reward.' });
+        .setFooter({ text: 'Use /buy with the reward ID to purchase a reward.' });
       return interaction.reply({ embeds: [embed], ephemeral: true });
     }
 
-    if (interaction.commandName === 'redeem') {
+    if (interaction.commandName === 'buy') {
       const result = redeemReward(
         interaction.guildId,
         interaction.options.getInteger('id', true),
