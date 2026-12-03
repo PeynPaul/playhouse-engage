@@ -19,22 +19,27 @@ export async function handleSocialQuestCommand(interaction, client) {
   }
 
   if (name === 'social-create') {
-    const id = createSocialCampaign(guildId, {
-      title: interaction.options.getString('title',true),
-      postUrl: interaction.options.getString('post_url',true),
-      likePoints: interaction.options.getInteger('like_points',true),
-      repostPoints: interaction.options.getInteger('repost_points',true),
-      commentPoints: interaction.options.getInteger('comment_points',true),
-      bonusPoints: interaction.options.getInteger('bonus_points',true),
-      endsAt: interaction.options.getString('deadline')
-    }, interaction.user.id);
     const title = interaction.options.getString('title',true);
     const postUrl = interaction.options.getString('post_url',true);
-    const likePoints = interaction.options.getInteger('like_points',true);
-    const repostPoints = interaction.options.getInteger('repost_points',true);
-    const commentPoints = interaction.options.getInteger('comment_points',true);
-    const bonusPoints = interaction.options.getInteger('bonus_points',true);
-    const deadline = interaction.options.getString('deadline');
+    const deadline = interaction.options.getString('deadline',true);
+    const deadlineHours = Number.parseInt(deadline,10);
+    if (![24,48,72].includes(deadlineHours) || !deadline.endsWith('h')) {
+      throw new Error('Choose a campaign deadline of 24h, 48h, or 72h.');
+    }
+    const endsAt = new Date(Date.now() + deadlineHours * 60 * 60 * 1000);
+    const likePoints = 5;
+    const repostPoints = 10;
+    const commentPoints = 10;
+    const bonusPoints = 25;
+    const id = createSocialCampaign(guildId, {
+      title,
+      postUrl,
+      likePoints,
+      repostPoints,
+      commentPoints,
+      bonusPoints,
+      endsAt: endsAt.toISOString()
+    }, interaction.user.id);
     let announcementPosted = false;
     let announcementError = null;
 
@@ -62,7 +67,7 @@ export async function handleSocialQuestCommand(interaction, client) {
           '',
           `**How to join:** Complete your actions, then use \`/social-submit campaign_id:${id}\`.`,
           'Points are credited immediately based on your self-reported actions. One claim per member.',
-          deadline ? `**Deadline:** ${deadline}` : '**Deadline:** No deadline'
+          `**Deadline:** ${endsAt.toLocaleString('en-PH', { timeZone: config.timeZone || 'Asia/Manila' })} (in ${deadline})`
         ].join('\\n'))
         .setFooter({text:`PlayHouse Engage • Social Quest #${id}`})
         .setTimestamp(new Date());
@@ -92,7 +97,7 @@ export async function handleSocialQuestCommand(interaction, client) {
         c.post_url,
         `Like: ${c.like_points} · Repost: ${c.repost_points} · Comment: ${c.comment_points}`,
         `All three bonus: ${c.bonus_points}`,
-        c.ends_at ? `Ends: ${c.ends_at}` : 'No deadline'
+        c.ends_at ? `Ends: ${new Date(c.ends_at).toLocaleString('en-PH', { timeZone: config.timeZone || 'Asia/Manila' })}` : 'No deadline'
       ].join('\n')).join('\n\n').slice(0,4000))
       .setFooter({text:'Submit once per campaign. Points are credited immediately based on self-reported actions.'});
     await interaction.reply({embeds:[embed],ephemeral:true});
