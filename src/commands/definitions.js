@@ -46,5 +46,5 @@ export const commandDefinitions = [
     .addBooleanOption(o => o.setName('commented').setDescription('I replied to the campaign post').setRequired(true))
     .addStringOption(o => o.setName('proof_url').setDescription('Optional public link to your X reply or proof').setMaxLength(500).setRequired(true)),
   new SlashCommandBuilder().setName('social-leaderboard').setDescription('View campaign Social Quest rankings')
-    .addIntegerOption(o => o.setName('campaign_id').setDescription('Campaign ID').setMinValue(1).setRequired(true))
+    .addStringOption(o => o.setName('campaign').setDescription('Choose a Social Quest campaign').setRequired(true).setAutocomplete(true))
 ].map(command => command.toJSON());
