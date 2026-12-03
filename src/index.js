@@ -1,6 +1,6 @@
 import { Client, Events, GatewayIntentBits, EmbedBuilder } from 'discord.js';
 import { config } from './config.js';
-import { getProfile, getLeaderboard, claimDaily, awardPoints } from './services/economy.js';
+import { getProfile, getLeaderboard, claimDaily, awardPoints, convertXpToPoints } from './services/economy.js';
 import { createReward, listRewards, redeemReward, listPendingRedemptions, reviewRedemption, searchRewardChoices } from './services/shop.js';
 import { registerMessageCreate } from './events/messageCreate.js';
 import { registerVoiceXp } from './events/voiceXp.js';
@@ -130,6 +130,16 @@ client.on(Events.InteractionCreate, async interaction => {
       );
       return interaction.reply({
         content: result.ok ? `✅ ${result.message}` : `⚠️ ${result.message}`,
+        ephemeral: true
+      });
+    }
+
+    if (interaction.commandName === 'convert-xp') {
+      const xpAmount = interaction.options.getInteger('xp_amount', true);
+      const result = convertXpToPoints(interaction.guildId, interaction.user.id, xpAmount);
+      if (!result.ok) return interaction.reply({ content: `⚠️ ${result.message}`, ephemeral: true });
+      return interaction.reply({
+        content: `🔄 **XP conversion successful!**\\nSpent: **${result.xpSpent.toLocaleString()} XP**\\nReceived: **${result.pointsEarned.toLocaleString()} Points**\\nRemaining XP: **${result.xpBalance.toLocaleString()}**\\nNew Points balance: **${result.pointsBalance.toLocaleString()}**\\n\\nRate: **10 XP = 1 Point**`,
         ephemeral: true
       });
     }

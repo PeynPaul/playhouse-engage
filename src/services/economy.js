@@ -43,3 +43,26 @@ export function claimDaily(guildId, userId, points) {
   claim();
   return { ok: true, balance: getProfile(guildId, userId).points };
 }
+
+export function convertXpToPoints(guildId, userId, xpAmount) {
+  if (!Number.isSafeInteger(xpAmount) || xpAmount < 10 || xpAmount % 10 !== 0) {
+    return { ok: false, message: 'Enter an XP amount of at least 10, in multiples of 10.' };
+  }
+  ensureMember(guildId, userId);
+  const points = xpAmount / 10;
+  const convert = db.transaction(() => {
+    const update = db.prepare(`UPDATE members
+      SET xp = xp - ?, points = points + ?, updated_at = CURRENT_TIMESTAMP
+      WHERE guild_id = ? AND user_id = ? AND xp >= ?`).run(xpAmount, points, guildId, userId, xpAmount);
+    if (update.changes !== 1) return false;
+    db.prepare(`INSERT INTO point_ledger (guild_id,user_id,amount,reason,actor_id)
+      VALUES (?,?,?,?,?)`).run(guildId, userId, points, `XP conversion: ${xpAmount} XP to ${points} points`, 'SYSTEM');
+    return true;
+  });
+  if (!convert()) {
+    const member = getProfile(guildId, userId);
+    return { ok: false, message: `Not enough XP. Your current balance is ${member.xp.toLocaleString()} XP.` };
+  }
+  const member = getProfile(guildId, userId);
+  return { ok: true, xpSpent: xpAmount, pointsEarned: points, xpBalance: member.xp, pointsBalance: member.points };
+}
