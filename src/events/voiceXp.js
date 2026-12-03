@@ -1,6 +1,7 @@
 import { Events } from 'discord.js';
 import { db, ensureMember } from '../db/database.js';
 import { config } from '../config.js';
+import { getXpPolicy, calculateXpAward, hasPlayHouseServerTag } from '../services/xpPolicy.js';
 
 function manilaDay() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(new Date());
@@ -29,11 +30,13 @@ function awardVoiceXp(guild) {
       const daily = db.prepare(
         'SELECT xp_awarded FROM daily_xp WHERE guild_id=? AND user_id=? AND day=?'
       ).get(guild.id, member.id, today);
-      const remaining = Math.max(0, config.dailyXpCap - (daily?.xp_awarded || 0));
+      const isServerTagHolder = hasPlayHouseServerTag(member.user, guild.id);
+      const policy = getXpPolicy(isServerTagHolder);
+      const remaining = Math.max(0, policy.dailyCap - (daily?.xp_awarded || 0));
       if (!remaining) continue;
 
       const roll = Math.floor(Math.random() * (config.xpMax - config.xpMin + 1)) + config.xpMin;
-      const amount = Math.min(roll, remaining);
+      const amount = calculateXpAward(roll, isServerTagHolder, remaining);
       db.prepare(
         'UPDATE members SET xp=xp+?, voice_xp=voice_xp+?, last_voice_xp_at=?, updated_at=CURRENT_TIMESTAMP WHERE guild_id=? AND user_id=?'
       ).run(amount, amount, now, guild.id, member.id);
