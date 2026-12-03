@@ -17,6 +17,8 @@ export const config = {
   xpMin: Number(process.env.XP_MIN || 10),
   xpMax: Number(process.env.XP_MAX || 18),
   xpCooldownSeconds: Number(process.env.XP_COOLDOWN_SECONDS || 60),
-  dailyXpCap: Number(process.env.DAILY_XP_CAP || 250),
+  regularDailyXpCap: Number(process.env.REGULAR_DAILY_XP_CAP || 500),
+  serverTagDailyXpCap: Number(process.env.SERVER_TAG_DAILY_XP_CAP || 650),
+  serverTagXpMultiplier: 1.5,
   dailyRewardPoints: Number(process.env.DAILY_REWARD_POINTS || 25)
 };
