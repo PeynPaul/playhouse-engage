@@ -20,7 +20,6 @@ export async function handleSocialQuestCommand(interaction, client) {
 
   if (name === 'social-create') {
     await interaction.deferReply({ ephemeral: true });
-    const title = interaction.options.getString('title',true);
     const postUrl = interaction.options.getString('post_url',true);
     const deadline = interaction.options.getString('deadline',true);
     const deadlineHours = Number.parseInt(deadline,10);
@@ -33,7 +32,6 @@ export async function handleSocialQuestCommand(interaction, client) {
     const commentPoints = 10;
     const bonusPoints = 25;
     const id = createSocialCampaign(guildId, {
-      title,
       postUrl,
       likePoints,
       repostPoints,
