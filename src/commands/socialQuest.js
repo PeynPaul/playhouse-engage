@@ -113,9 +113,14 @@ export async function handleSocialQuestCommand(interaction, client) {
       await interaction.reply({ content: 'Please upload an image screenshot (PNG, JPG, or WEBP).', ephemeral: true });
       return true;
     }
+    const commentUrl = interaction.options.getString('comment_url');
+    if (actions.includes('comment') && !commentUrl) {
+      await interaction.reply({ content: 'Because you selected Comment, please provide the direct link to your X reply in the comment_url field.', ephemeral: true });
+      return true;
+    }
     const result = submitSocialClaim(guildId,
       Number.parseInt(interaction.options.getString('campaign',true),10), interaction.user.id,
-      interaction.options.getString('x_username',true), actions, proof.url);
+      interaction.options.getString('x_username',true), actions, proof.url, commentUrl);
     await interaction.reply({content:result.ok ? `🎉 ${result.message} Your new balance is shown in /profile.` : `⚠️ ${result.message}`,ephemeral:true});
     return true;
   }
@@ -130,7 +135,7 @@ export async function handleSocialQuestCommand(interaction, client) {
     const embeds = submissions.slice(0, 10).map(row => new EmbedBuilder()
       .setColor(0xF97316)
       .setTitle(`Social Quest Submission · ${row.campaign_title}`)
-      .setDescription(`**Member:** <@${row.user_id}> (@${row.x_username})\\n**Actions:** ${row.actions.join(', ')}\\n**Points awarded:** ${row.awarded_points}\\n**Submitted:** ${row.created_at}`)
+      .setDescription([`**Member:** <@${row.user_id}> (@${row.x_username})`,`**Actions:** ${row.actions.join(', ')}`,`**Points awarded:** ${row.awarded_points}`,`**Submitted:** ${row.created_at}`,row.comment_url ? `**Comment:** [View X reply](${row.comment_url})` : '**Comment:** Not provided (no comment action selected)'].join('\n'))
       .setImage(row.proof_url));
     await interaction.reply({ content: `Showing ${submissions.length} latest screenshot submission(s).`, embeds, ephemeral: true });
     return true;

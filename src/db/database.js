@@ -125,3 +125,10 @@ CREATE TABLE IF NOT EXISTS social_claims (
 CREATE INDEX IF NOT EXISTS idx_social_claims_pending ON social_claims(guild_id,status,created_at);
 CREATE INDEX IF NOT EXISTS idx_social_claims_campaign ON social_claims(guild_id,campaign_id,status);
 `);
+
+
+// Add direct X reply URL to Social Quest submissions without affecting existing claims.
+const socialClaimColumns = db.prepare('PRAGMA table_info(social_claims)').all().map(column => column.name);
+if (!socialClaimColumns.includes('comment_url')) {
+  db.exec('ALTER TABLE social_claims ADD COLUMN comment_url TEXT');
+}
