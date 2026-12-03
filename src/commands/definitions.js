@@ -43,8 +43,8 @@ export const commandDefinitions = [
     .addBooleanOption(o => o.setName('liked').setDescription('I liked the campaign post').setRequired(true))
     .addBooleanOption(o => o.setName('reposted').setDescription('I reposted the campaign post').setRequired(true))
     .addBooleanOption(o => o.setName('commented').setDescription('I replied to the campaign post').setRequired(true))
-    .addStringOption(o => o.setName('comment_url').setDescription('Link to your X reply (required if you commented)').setMaxLength(300).setRequired(false))
-    .addAttachmentOption(o => o.setName('proof').setDescription('Upload a screenshot showing your X engagement').setRequired(true)),
+    .addAttachmentOption(o => o.setName('proof').setDescription('Upload a screenshot showing your X engagement').setRequired(true))
+    .addStringOption(o => o.setName('comment_url').setDescription('Link to your X reply (required if you commented)').setMaxLength(300).setRequired(false)),
   new SlashCommandBuilder().setName('social-leaderboard').setDescription('View campaign Social Quest rankings')
     .addStringOption(o => o.setName('campaign').setDescription('Choose a Social Quest campaign').setRequired(true).setAutocomplete(true)),
   new SlashCommandBuilder().setName('social-submissions').setDescription('View member screenshot submissions')
