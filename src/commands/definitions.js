@@ -18,7 +18,7 @@ export const commandDefinitions = [
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
   new SlashCommandBuilder().setName('redemption-review').setDescription('Approve or reject a reward redemption')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addIntegerOption(o => o.setName('redemption_id').setDescription('Redemption ID').setMinValue(1).setRequired(true))
+    .addStringOption(o => o.setName('redemption').setDescription('Choose a pending purchase').setRequired(true).setAutocomplete(true))
     .addBooleanOption(o => o.setName('approve').setDescription('Approve this redemption?').setRequired(true)),
   new SlashCommandBuilder().setName('admin-award').setDescription('Award points to a member')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
