@@ -12,6 +12,16 @@ function normalizePostUrl(value) {
   return url.toString();
 }
 
+function normalizeCommentUrl(value) {
+  let url;
+  try { url = new URL(value); } catch { throw new Error('Enter a valid link to your X reply.'); }
+  if (!['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com'].includes(url.hostname.toLowerCase())
+      || !/\\/status\\/\\d+/.test(url.pathname)) {
+    throw new Error('Comment link must be a direct X post/reply URL, such as https://x.com/username/status/123456789.');
+  }
+  return url.toString();
+}
+
 function normalizeProofUrl(value) {
   let url;
   try { url = new URL(value); } catch { throw new Error('Enter a valid proof URL.'); }
@@ -59,7 +69,7 @@ export function listSocialCampaigns(guildId, includeEnded = false) {
   return rows.filter(row => includeEnded || !row.ends_at || new Date(row.ends_at).getTime() > now);
 }
 
-export function submitSocialClaim(guildId, campaignId, userId, xUsername, actions, proofUrl) {
+export function submitSocialClaim(guildId, campaignId, userId, xUsername, actions, proofUrl, commentUrl = null) {
   const campaign = db.prepare(`SELECT * FROM social_campaigns WHERE id=? AND guild_id=? AND active=1`).get(campaignId,guildId);
   if (!campaign) return { ok:false, message:'Campaign not found or inactive.' };
   if (campaign.ends_at && new Date(campaign.ends_at).getTime() <= Date.now()) return { ok:false, message:'This campaign has ended.' };
@@ -67,6 +77,7 @@ export function submitSocialClaim(guildId, campaignId, userId, xUsername, action
   const proof = normalizeProofUrl(proofUrl);
   const selected = [...new Set(actions || [])].filter(action => ACTIONS.includes(action));
   if (!selected.length) throw new Error('Select at least one action: like, repost or comment.');
+  const normalizedCommentUrl = selected.includes('comment') ? normalizeCommentUrl(commentUrl) : (commentUrl ? normalizeCommentUrl(commentUrl) : null);
 
   // Trust-based mode: award immediately from the member's self-reported actions.
   // No X API, scraping, or independent verification is performed.
@@ -80,9 +91,9 @@ export function submitSocialClaim(guildId, campaignId, userId, xUsername, action
       ensureMember(guildId,userId);
       const result = db.prepare(`
         INSERT INTO social_claims
-          (campaign_id,guild_id,user_id,x_username,actions,proof_url,status,awarded_points,reviewed_by,reviewed_at)
-        VALUES (?,?,?,?,?,?,'approved',?,?,CURRENT_TIMESTAMP)
-      `).run(campaignId,guildId,userId,username,JSON.stringify(selected),proof,totalPoints,userId);
+          (campaign_id,guild_id,user_id,x_username,actions,proof_url,comment_url,status,awarded_points,reviewed_by,reviewed_at)
+        VALUES (?,?,?,?,?,?,?,'approved',?,?,CURRENT_TIMESTAMP)
+      `).run(campaignId,guildId,userId,username,JSON.stringify(selected),proof,normalizedCommentUrl,totalPoints,userId);
       if (totalPoints > 0) {
         db.prepare(`UPDATE members SET points=points+?,updated_at=CURRENT_TIMESTAMP WHERE guild_id=? AND user_id=?`)
           .run(totalPoints,guildId,userId);
@@ -164,7 +175,7 @@ export function searchSocialCampaignChoices(guildId, query = '') {
 
 export function getSocialSubmissions(guildId, campaignId, limit = 10) {
   return db.prepare(`
-    SELECT c.id,c.user_id,c.x_username,c.actions,c.proof_url,c.status,
+    SELECT c.id,c.user_id,c.x_username,c.actions,c.proof_url,c.comment_url,c.status,
            c.awarded_points,c.created_at,s.title AS campaign_title
     FROM social_claims c
     JOIN social_campaigns s ON s.id=c.campaign_id
