@@ -19,6 +19,7 @@ export async function handleSocialQuestCommand(interaction, client) {
   }
 
   if (name === 'social-create') {
+    await interaction.deferReply({ ephemeral: true });
     const title = interaction.options.getString('title',true);
     const postUrl = interaction.options.getString('post_url',true);
     const deadline = interaction.options.getString('deadline',true);
@@ -68,7 +69,7 @@ export async function handleSocialQuestCommand(interaction, client) {
           `**How to join:** Complete your actions, then use \`/social-submit campaign_id:${id}\`.`,
           'Points are credited immediately based on your self-reported actions. One claim per member.',
           `**Deadline:** ${endsAt.toLocaleString('en-PH', { timeZone: config.timeZone || 'Asia/Manila' })} (in ${deadline})`
-        ].join('\n')
+        ].join('\n'))
         .setFooter({text:`PlayHouse Engage • Social Quest #${id}`})
         .setTimestamp(new Date());
       await channel.send({embeds:[embed]});
@@ -81,7 +82,7 @@ export async function handleSocialQuestCommand(interaction, client) {
     const reply = announcementPosted
       ? `✅ Social Quest **#${id}** created and announced in <#${config.announcementChannelId}>! Members can use /social-quests and /social-submit.`
       : `⚠️ Social Quest **#${id}** was created, but the announcement could not be posted. Check the bot's channel access and Send Messages / Embed Links permissions. ${announcementError?.message || ''}`;
-    await interaction.reply({content:reply,ephemeral:!announcementPosted});
+    await interaction.editReply({content:reply});
     return true;
   }
 
