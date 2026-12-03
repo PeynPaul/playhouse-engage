@@ -1,4 +1,5 @@
 import { EmbedBuilder } from 'discord.js';
+import { config } from '../config.js';
 import {
   createSocialCampaign, listSocialCampaigns, submitSocialClaim, getSocialLeaderboard
 } from '../services/socialQuest.js';
@@ -27,7 +28,55 @@ export async function handleSocialQuestCommand(interaction, client) {
       bonusPoints: interaction.options.getInteger('bonus_points',true),
       endsAt: interaction.options.getString('deadline')
     }, interaction.user.id);
-    await interaction.reply({content:`✅ Social Quest **#${id}** created! Members can view it with /social-quests and submit with /social-submit.`});
+    const title = interaction.options.getString('title',true);
+    const postUrl = interaction.options.getString('post_url',true);
+    const likePoints = interaction.options.getInteger('like_points',true);
+    const repostPoints = interaction.options.getInteger('repost_points',true);
+    const commentPoints = interaction.options.getInteger('comment_points',true);
+    const bonusPoints = interaction.options.getInteger('bonus_points',true);
+    const deadline = interaction.options.getString('deadline');
+    let announcementPosted = false;
+    let announcementError = null;
+
+    try {
+      if (!config.announcementChannelId) throw new Error('Announcement channel ID is not configured.');
+      const channel = await client.channels.fetch(config.announcementChannelId);
+      if (!channel?.isTextBased() || typeof channel.send !== 'function') {
+        throw new Error('Configured Engage to Earn channel is not a sendable text channel.');
+      }
+      const embed = new EmbedBuilder()
+        .setColor(0xF97316)
+        .setTitle(`📣 NEW PLAYHOUSE SOCIAL QUEST • #${id}`)
+        .addFields({name:'🆔 CAMPAIGN ID',value:`**#${id}**`,inline:true})
+        .setDescription([
+          `**${title}**`,
+          'Support PlayHouse on X and earn points!',
+          '',
+          `🔗 **[Open the X post](${postUrl})**`,
+          '',
+          '**Rewards**',
+          `❤️ Like — **${likePoints} points**`,
+          `🔁 Repost — **${repostPoints} points**`,
+          `💬 Comment — **${commentPoints} points**`,
+          `🏆 Complete all three — **+${bonusPoints} bonus points**`,
+          '',
+          `**How to join:** Complete your actions, then use \`/social-submit campaign_id:${id}\`.`,
+          'Points are credited immediately based on your self-reported actions. One claim per member.',
+          deadline ? `**Deadline:** ${deadline}` : '**Deadline:** No deadline'
+        ].join('\\n'))
+        .setFooter({text:`PlayHouse Engage • Social Quest #${id}`})
+        .setTimestamp(new Date());
+      await channel.send({embeds:[embed]});
+      announcementPosted = true;
+    } catch (error) {
+      announcementError = error;
+      console.error('Social Quest announcement failed:', error);
+    }
+
+    const reply = announcementPosted
+      ? `✅ Social Quest **#${id}** created and announced in <#${config.announcementChannelId}>! Members can use /social-quests and /social-submit.`
+      : `⚠️ Social Quest **#${id}** was created, but the announcement could not be posted. Check the bot's channel access and Send Messages / Embed Links permissions. ${announcementError?.message || ''}`;
+    await interaction.reply({content:reply,ephemeral:!announcementPosted});
     return true;
   }
 
