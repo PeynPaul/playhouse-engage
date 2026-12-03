@@ -80,12 +80,7 @@ export async function handleSocialQuestCommand(interaction, client) {
       interaction.options.getInteger('claim_id',true), interaction.user.id,
       interaction.options.getBoolean('approve',true));
     await interaction.reply({content:result.ok ? `✅ ${result.message}` : `⚠️ ${result.message}`,ephemeral:true});
-    if (result.ok) {
-      // Notify the member without blocking the review if DMs are closed.
-      try {
-        const claim = await client.users.fetch(interaction.options.getInteger('claim_id',true));
-      } catch {}
-    }
+
     return true;
   }
 
