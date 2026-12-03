@@ -5,6 +5,8 @@ export const commandDefinitions = [
     .addUserOption(o => o.setName('member').setDescription('Member to view').setRequired(false)),
   new SlashCommandBuilder().setName('leaderboard').setDescription('View the PlayHouse XP leaderboard'),
   new SlashCommandBuilder().setName('daily').setDescription('Claim your daily PlayHouse points'),
+  new SlashCommandBuilder().setName('convert-xp').setDescription('Convert your XP into PlayHouse Points (10 XP = 1 Point)')
+    .addIntegerOption(o => o.setName('xp_amount').setDescription('Amount of XP to convert (must be a multiple of 10)').setMinValue(10).setMaxValue(2147483647).setRequired(true)),
   new SlashCommandBuilder().setName('reward-create').setDescription('Add an item to the points shop')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addStringOption(o => o.setName('name').setDescription('Reward name').setMaxLength(80).setRequired(true))
