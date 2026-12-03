@@ -46,5 +46,8 @@ export const commandDefinitions = [
     .addBooleanOption(o => o.setName('commented').setDescription('I replied to the campaign post').setRequired(true))
     .addAttachmentOption(o => o.setName('proof').setDescription('Upload a screenshot showing your X engagement').setRequired(true)),
   new SlashCommandBuilder().setName('social-leaderboard').setDescription('View campaign Social Quest rankings')
+    .addStringOption(o => o.setName('campaign').setDescription('Choose a Social Quest campaign').setRequired(true).setAutocomplete(true)),
+  new SlashCommandBuilder().setName('social-submissions').setDescription('View member screenshot submissions')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addStringOption(o => o.setName('campaign').setDescription('Choose a Social Quest campaign').setRequired(true).setAutocomplete(true))
 ].map(command => command.toJSON());
