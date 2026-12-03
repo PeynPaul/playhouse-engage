@@ -52,8 +52,7 @@ export async function handleSocialQuestCommand(interaction, client) {
       }
       const embed = new EmbedBuilder()
         .setColor(0xF97316)
-        .setTitle(`📣 NEW PLAYHOUSE SOCIAL QUEST • #${id}`)
-        .addFields({name:'🆔 CAMPAIGN ID',value:`**#${id}**`,inline:true})
+        .setTitle('📣 NEW PLAYHOUSE SOCIAL QUEST')
         .setDescription([
           `**${title}**`,
           'Support PlayHouse on X and earn points!',
@@ -66,11 +65,11 @@ export async function handleSocialQuestCommand(interaction, client) {
           `💬 Comment — **${commentPoints} points**`,
           `🏆 Complete all three — **+${bonusPoints} bonus points**`,
           '',
-          `**How to join:** Complete your actions, then use \`/social-submit campaign_id:${id}\`.`,
+          `**How to join:** Complete your actions, then use \`/social-submit\` and select this campaign from the dropdown.`,
           'Points are credited immediately based on your self-reported actions. One claim per member.',
           `**Deadline:** ${endsAt.toLocaleString('en-PH', { timeZone: config.timeZone || 'Asia/Manila' })} (in ${deadline})`
         ].join('\n'))
-        .setFooter({text:`PlayHouse Engage • Social Quest #${id}`})
+        .setFooter({text:'PlayHouse Engage • Social Quest'})
         .setTimestamp(new Date());
       await channel.send({embeds:[embed]});
       announcementPosted = true;
@@ -80,8 +79,8 @@ export async function handleSocialQuestCommand(interaction, client) {
     }
 
     const reply = announcementPosted
-      ? `✅ Social Quest **#${id}** created and announced in <#${config.announcementChannelId}>! Members can use /social-quests and /social-submit.`
-      : `⚠️ Social Quest **#${id}** was created, but the announcement could not be posted. Check the bot's channel access and Send Messages / Embed Links permissions. ${announcementError?.message || ''}`;
+      ? `✅ Social Quest created and announced in <#${config.announcementChannelId}>! Members can use /social-quests and /social-submit.`
+      : `⚠️ Social Quest was created, but the announcement could not be posted. Check the bot's channel access and Send Messages / Embed Links permissions. ${announcementError?.message || ''}`;
     await interaction.editReply({content:reply});
     return true;
   }
@@ -94,7 +93,7 @@ export async function handleSocialQuestCommand(interaction, client) {
     }
     const embed = new EmbedBuilder().setColor(0xF97316).setTitle('🎯 PlayHouse Social Quests')
       .setDescription(rows.map(c => [
-        `**#${c.id} — ${c.title}**`,
+        `**${c.title}**`,
         c.post_url,
         `Like: ${c.like_points} · Repost: ${c.repost_points} · Comment: ${c.comment_points}`,
         `All three bonus: ${c.bonus_points}`,
@@ -111,7 +110,7 @@ export async function handleSocialQuestCommand(interaction, client) {
     if (interaction.options.getBoolean('reposted',true)) actions.push('repost');
     if (interaction.options.getBoolean('commented',true)) actions.push('comment');
     const result = submitSocialClaim(guildId,
-      interaction.options.getInteger('campaign_id',true), interaction.user.id,
+      Number.parseInt(interaction.options.getString('campaign',true),10), interaction.user.id,
       interaction.options.getString('x_username',true), actions,
       interaction.options.getString('proof_url',true));
     await interaction.reply({content:result.ok ? `🎉 ${result.message} Your new balance is shown in /profile.` : `⚠️ ${result.message}`,ephemeral:true});
@@ -119,14 +118,14 @@ export async function handleSocialQuestCommand(interaction, client) {
   }
 
   if (name === 'social-leaderboard') {
-    const campaignId = interaction.options.getInteger('campaign_id',true);
+    const campaignId = Number.parseInt(interaction.options.getString('campaign',true),10);
     const rows = getSocialLeaderboard(guildId,campaignId,10);
     if (!rows.length) {
       await interaction.reply({content:'No Social Quest submissions for this campaign yet.',ephemeral:true});
       return true;
     }
     const lines = rows.map((r,i)=>`**${i+1}. <@${r.user_id}>** (@${r.x_username}) — ${r.points} points`);
-    const embed = new EmbedBuilder().setColor(0xF97316).setTitle(`🏆 Social Quest Leaderboard #${campaignId}`).setDescription(lines.join('\n'));
+    const embed = new EmbedBuilder().setColor(0xF97316).setTitle('🏆 Social Quest Leaderboard').setDescription(lines.join('\n'));
     await interaction.reply({embeds:[embed]});
     return true;
   }

@@ -148,3 +148,14 @@ export function getSocialLeaderboard(guildId, campaignId, limit = 10) {
     ORDER BY points DESC, approved_claims DESC LIMIT ?
   `).all(guildId,campaignId,limit);
 }
+
+
+export function searchSocialCampaignChoices(guildId, query = '') {
+  const rows = listSocialCampaigns(guildId).filter(campaign =>
+    campaign.title.toLowerCase().includes(String(query || '').toLowerCase())
+  );
+  return rows.slice(0, 25).map(campaign => ({
+    name: campaign.title.slice(0, 100),
+    value: String(campaign.id)
+  }));
+}
