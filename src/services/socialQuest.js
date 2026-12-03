@@ -80,7 +80,7 @@ export function submitSocialClaim(guildId, campaignId, userId, xUsername, action
       const result = db.prepare(`
         INSERT INTO social_claims
           (campaign_id,guild_id,user_id,x_username,actions,proof_url,status,awarded_points,reviewed_by,reviewed_at)
-        VALUES (?,?,?,?,?,'approved',?,?,?,CURRENT_TIMESTAMP)
+        VALUES (?,?,?,?,?,?,'approved',?,?,CURRENT_TIMESTAMP)
       `).run(campaignId,guildId,userId,username,JSON.stringify(selected),proof,totalPoints,userId);
       if (totalPoints > 0) {
         db.prepare(`UPDATE members SET points=points+?,updated_at=CURRENT_TIMESTAMP WHERE guild_id=? AND user_id=?`)
