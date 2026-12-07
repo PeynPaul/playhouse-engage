@@ -1,66 +1,28 @@
-# PlayHouse Engage — starter foundation
+# PlayHouse Leveling Bot
 
-A custom Discord engagement bot for PlayHouse. This first build includes:
-- Message activity XP with per-user cooldown and daily XP cap
-- Member profile and server leaderboard
-- Daily points claim
-- Starter missions list
-- Admin-only point awards
-- SQLite persistence for local development
+## XP rewards
+- Chat: 5 XP per eligible message, with a 2-minute per-member cooldown.
+- Announcement reaction: 15 XP once per member per announcement message.
+- Voice: 10 XP every 5 minutes in configured voice channels.
+- No daily XP cap.
+- Voice XP requires at least two non-bot, non-deaf members in the channel.
 
-## Requirements
-- Node.js 20.11+
-- A Discord application and bot token
-- A PlayHouse server where you can install the bot
+## Level milestones
+Levels 1–100 use a gradually increasing XP curve. Exact milestone totals: Level 5 = 550 XP; Level 10 = 1,800 XP; Level 25 = 9,300 XP; Level 50 = 34,300 XP; Level 100 = 131,175 XP.
 
-## 1. Create the Discord application
-1. Open https://discord.com/developers/applications
-2. Create an application named **PlayHouse Engage**.
-3. Open **Bot**, create/reset the bot token, and keep it private.
-4. Open **Installation** and configure Guild Install with the `bot` and `applications.commands` scopes.
-5. Give it only the permissions it needs initially: View Channels, Send Messages, Embed Links, Read Message History, and Use Application Commands.
-6. Copy the Application ID and bot token.
-7. Copy the PlayHouse server ID (enable Developer Mode in Discord, then right-click the server icon and choose Copy Server ID).
-
-This starter does not read message text. It counts eligible message events, so the Message Content privileged intent is not needed for its current XP feature. If later modules need to inspect message content or member join/leave events, enable only the required privileged intents in the Developer Portal.
-
-## 2. Configure
-```bash
-npm install
-cp .env.example .env
-```
-Fill in `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, and `DISCORD_GUILD_ID`.
-
-## 3. Register slash commands
-```bash
-npm run deploy:commands
-```
-
-## 4. Start the bot
-```bash
-npm start
-```
-
-## Starter commands
-- `/profile [member]`
+## Commands
+- `/rank [member]`
 - `/leaderboard`
-- `/daily`
-- `/missions`
-- `/admin-award member amount reason`
+- `/level-config`
+- `/level-channel type action channel`
+- `/level-announcement-channel channel`
+- `/level-milestone-role level role`
 
-## Important
-- Never share your bot token or put `.env` in GitHub.
-- Keep the bot in a private test server until commands and permissions are verified.
-- SQLite is used to make the starter easy to run. Before a larger public rollout, migrate to PostgreSQL and add backups, migrations, dashboard authentication, rate limiting, and audit review.
-- XP is awarded for message events, not message content. A cooldown and daily cap reduce spam incentives, but staff should tune these values to fit PlayHouse.
-- Social tasks (X, referrals, external campaigns), voice rewards, raffle draws, wallet integrations and cash/crypto payouts are planned modules, not yet active in this starter.
+Milestone roles replace the previous configured milestone role. Configure channel and role settings directly in Discord; they persist in SQLite.
 
+## Railway and Discord setup
+Set `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, and `DISCORD_GUILD_ID` in Railway. Keep the token secret. The bot auto-registers guild slash commands at startup.
+Enable the Server Members privileged intent. Grant View Channels, Send Messages, Embed Links, Read Message History, and Manage Roles. Move the bot role above all milestone roles.
 
-## Social Quest (manual verification, no X API)
-- Admins create campaigns with an X post URL and point values for likes, reposts, replies, plus an all-actions bonus.
-- Members submit their X username, selected actions, and a public proof URL using `/social-submit`.
-- Staff inspect the proof and the actual X post, then approve or reject each submission.
-- Approval automatically credits the member's points and writes to the point ledger.
-- A member can submit only once per campaign; claims are unique by campaign and Discord user.
-- Commands: `/social-create`, `/social-quests`, `/social-submit`, `/social-pending`, `/social-review`, `/social-leaderboard`.
-- This module does not call X APIs, scrape X, or log into X accounts. Proof is reviewed by staff and screenshots/links are not independently authenticated.
+## Data
+SQLite remains at `data/playhouse-engage.sqlite`. Existing member XP is preserved. The former points/shop/social quest commands are removed from the bot interface. Back up the Railway volume before deploying.
