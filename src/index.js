@@ -1,4 +1,4 @@
-import {Client,Events,GatewayIntentBits,EmbedBuilder,REST,Routes} from 'discord.js';
+import {Client,Events,GatewayIntentBits,Partials,EmbedBuilder,REST,Routes} from 'discord.js';
 import {commandDefinitions} from './commands/definitions.js';
 import {config} from './config.js';
 import {registerMessageCreate} from './events/messageCreate.js';
@@ -6,7 +6,7 @@ import {registerVoiceXp} from './events/voiceXp.js';
 import {registerReactionXp} from './events/reactionAdd.js';
 import {profileEmbedData,getLeaderboard,levelForXp,getChannels,setChannel,setAnnouncementChannel,getAnnouncementChannel,setMilestoneRole,getMilestoneRoles} from './services/leveling.js';
 import './db/database.js';
-const client=new Client({intents:[GatewayIntentBits.Guilds,GatewayIntentBits.GuildMessages,GatewayIntentBits.GuildMessageReactions,GatewayIntentBits.GuildVoiceStates,GatewayIntentBits.GuildMembers]});
+const client=new Client({intents:[GatewayIntentBits.Guilds,GatewayIntentBits.GuildMessages,GatewayIntentBits.GuildMessageReactions,GatewayIntentBits.GuildVoiceStates,GatewayIntentBits.GuildMembers],partials:[Partials.Message,Partials.Channel,Partials.Reaction,Partials.User]});
 registerMessageCreate(client);registerVoiceXp(client);registerReactionXp(client);
 client.once(Events.ClientReady,async ready=>{
 console.log(`PlayHouse Leveling online as ${ready.user.tag}`);
