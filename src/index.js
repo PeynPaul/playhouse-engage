@@ -4,7 +4,8 @@ import {config} from './config.js';
 import {registerMessageCreate} from './events/messageCreate.js';
 import {registerVoiceXp} from './events/voiceXp.js';
 import {registerReactionXp} from './events/reactionAdd.js';
-import {profileEmbedData,getLeaderboard,levelForXp,getChannels,setChannel,setAnnouncementChannel,getAnnouncementChannel,setMilestoneRole,getMilestoneRoles} from './services/leveling.js';
+import {profileEmbedData,getLeaderboard,levelForXp,getChannels,setChannel,setAnnouncementChannel,getAnnouncementChannel,setMilestoneRole,getMilestoneRoles,resetMemberXp,resetServerXp,awardAdminXp} from './services/leveling.js';
+import {announceLevelUp} from './events/levelUp.js';
 import './db/database.js';
 const client=new Client({intents:[GatewayIntentBits.Guilds,GatewayIntentBits.GuildMessages,GatewayIntentBits.GuildMessageReactions,GatewayIntentBits.GuildVoiceStates,GatewayIntentBits.GuildMembers],partials:[Partials.Message,Partials.Channel,Partials.Reaction,Partials.User]});
 registerMessageCreate(client);registerVoiceXp(client);registerReactionXp(client);
@@ -17,6 +18,52 @@ client.on(Events.GuildCreate,async guild=>{if(guild.id!==config.guildId)await gu
 client.on(Events.InteractionCreate,async i=>{
 if(!i.isChatInputCommand()||!i.guildId)return;
 try{
+if(i.commandName==='xp-reset-server'){
+if(!i.options.getBoolean('confirm',true))return i.reply({content:'Reset cancelled. No XP was changed.',ephemeral:true});
+await i.deferReply({ephemeral:true});
+const members=await i.guild.members.fetch();
+const roleIds=getMilestoneRoles(i.guildId).map(r=>r.role_id);
+const count=resetServerXp(i.guildId);
+if(roleIds.length){
+for(const member of members.values()){
+const remove=roleIds.filter(id=>member.roles.cache.has(id));
+if(remove.length)await member.roles.remove(remove,'Server-wide XP reset').catch(error=>console.error(`Could not remove milestone roles from ${member.id}:`,error));
+}
+}
+return i.editReply(`⚠️ Server XP reset complete. **${count.toLocaleString()} member records** had their XP cleared. Configured milestone roles were also removed. Message counts and historical reaction claims were kept.`);
+}
+if(i.commandName==='xp-reset-member'){
+const user=i.options.getUser('member',true);
+const targetMember=await i.guild.members.fetch(user.id).catch(()=>null);
+if(!targetMember)return i.reply({content:'That user is not a member of this server.',ephemeral:true});
+if(!i.options.getBoolean('confirm',true))return i.reply({content:'Reset cancelled. No XP was changed.',ephemeral:true});
+resetMemberXp(i.guildId,user.id);
+const member=targetMember;
+const roleIds=getMilestoneRoles(i.guildId).map(r=>r.role_id).filter(id=>member.roles.cache.has(id));
+if(roleIds.length)await member.roles.remove(roleIds,'Member XP reset').catch(error=>console.error(`Could not remove milestone roles from ${member.id}:`,error));
+return i.reply({content:`⚠️ Reset ${user}'s XP to **0**. Their configured milestone roles were removed.`,ephemeral:true});
+}
+if(i.commandName==='xp-give-member'){
+const user=i.options.getUser('member',true),amount=i.options.getInteger('amount',true);
+const member=await i.guild.members.fetch(user.id).catch(()=>null);
+if(!member)return i.reply({content:'That user is not a member of this server.',ephemeral:true});
+const result=awardAdminXp(i.guildId,user.id,amount);
+if(member&&result.newLevel>result.oldLevel)await announceLevelUp(client,i.guild,member,result);
+return i.reply({content:`✅ Added **${amount.toLocaleString()} XP** to ${user}. New total: **${result.totalXp.toLocaleString()} XP** (Level ${result.newLevel}).`,ephemeral:true});
+}
+if(i.commandName==='xp-give-role'){
+const role=i.options.getRole('role',true),amount=i.options.getInteger('amount',true);
+if(role.id===i.guildId)return i.reply({content:'Choose a member role, not @everyone.',ephemeral:true});
+await i.deferReply({ephemeral:true});
+const members=await i.guild.members.fetch();
+const recipients=[...members.values()].filter(member=>!member.user.bot&&member.roles.cache.has(role.id));
+let leveledUp=0;
+for(const member of recipients){
+const result=awardAdminXp(i.guildId,member.id,amount);
+if(result.newLevel>result.oldLevel){leveledUp++;await announceLevelUp(client,i.guild,member,result);}
+}
+return i.editReply(`✅ Added **${amount.toLocaleString()} XP each** to **${recipients.length.toLocaleString()} members** with ${role}. ${leveledUp} member(s) leveled up.`);
+}
 if(i.commandName==='level-config'){
 const lines=['chat','reaction','voice'].map(type=>{const ids=getChannels(i.guildId,type);const label=type==='chat'?'Chat XP':type==='reaction'?'Announcement Reaction XP':'Voice XP';return `**${label}:** ${ids.length?ids.map(id=>`<#${id}>`).join(', '):'Not configured'}`;});
 const announcement=getAnnouncementChannel(i.guildId);const roles=getMilestoneRoles(i.guildId).map(r=>`Level ${r.level}: <@&${r.role_id}>`);
