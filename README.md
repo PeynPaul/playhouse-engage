@@ -3,9 +3,10 @@
 ## XP rewards
 - Chat: 5 XP per eligible message, with a 2-minute per-member cooldown.
 - Announcement reaction: 15 XP once per member per announcement message.
-- Voice: 10 XP every 5 minutes in configured voice channels.
+- Voice: 10 XP every 5 minutes in configured voice channels or configured parent categories (including Join-to-Create temporary voice rooms).
+- Voice XP requires at least two non-bot, non-deaf members in the same voice channel.
+- Members can move between temporary rooms in a configured category and continue earning on the normal per-member 5-minute cooldown.
 - No daily XP cap.
-- Voice XP requires at least two non-bot, non-deaf members in the channel.
 
 ## Level milestones
 Levels 1–100 use a gradually increasing XP curve. Exact milestone totals: Level 5 = 550 XP; Level 10 = 1,800 XP; Level 25 = 9,300 XP; Level 50 = 34,300 XP; Level 100 = 131,175 XP.
@@ -16,9 +17,9 @@ Levels 1–100 use a gradually increasing XP curve. Exact milestone totals: Leve
 - `/xp-reset-server confirm` — reset XP for every member (requires confirmation).
 - `/xp-reset-member member confirm` — reset one member's XP (requires confirmation).
 - `/xp-give-member member amount` — add XP to one member.
-- `/xp-give-role role amount` — add the specified XP to every human member with that role.
+- `/xp-give-role role amount` — add the specified XP to every human member with a role.
 - `/level-config`
-- `/level-channel type action channel`
+- `/level-channel type action channel` — for voice XP, choose either a voice channel or its parent category.
 - `/level-announcement-channel channel`
 - `/level-milestone-role level role`
 
