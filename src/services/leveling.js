@@ -111,3 +111,20 @@ export function profileEmbedData(guildId, userId) {
     progress: level >= 100 ? 100 : Math.floor(((member.xp - xpForLevel(level)) / (xpForLevel(level + 1) - xpForLevel(level))) * 100)
   };
 }
+
+
+export function resetMemberXp(guildId, userId) {
+  ensureMember(guildId, userId);
+  db.prepare(`UPDATE members SET xp=0, chat_xp=0, voice_xp=0, reaction_xp=0,
+    last_xp_at=0, last_voice_xp_at=0, updated_at=CURRENT_TIMESTAMP
+    WHERE guild_id=? AND user_id=?`).run(guildId, userId);
+}
+
+export function resetServerXp(guildId) {
+  return db.prepare(`UPDATE members SET xp=0, chat_xp=0, voice_xp=0, reaction_xp=0,
+    last_xp_at=0, last_voice_xp_at=0, updated_at=CURRENT_TIMESTAMP WHERE guild_id=?`).run(guildId).changes;
+}
+
+export function awardAdminXp(guildId, userId, amount) {
+  return awardXp(guildId, userId, amount, 'admin');
+}
