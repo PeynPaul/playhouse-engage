@@ -27,20 +27,20 @@ const count=resetServerXp(i.guildId);
 if(roleIds.length){
 for(const member of members.values()){
 const remove=roleIds.filter(id=>member.roles.cache.has(id));
-if(remove.length)await member.roles.remove(remove,'Server-wide XP reset');
+if(remove.length)await member.roles.remove(remove,'Server-wide XP reset').catch(error=>console.error(`Could not remove milestone roles from ${member.id}:`,error));
 }
 }
 return i.editReply(`⚠️ Server XP reset complete. **${count.toLocaleString()} member records** had their XP cleared. Configured milestone roles were also removed. Message counts and historical reaction claims were kept.`);
 }
 if(i.commandName==='xp-reset-member'){
 const user=i.options.getUser('member',true);
+const targetMember=await i.guild.members.fetch(user.id).catch(()=>null);
+if(!targetMember)return i.reply({content:'That user is not a member of this server.',ephemeral:true});
 if(!i.options.getBoolean('confirm',true))return i.reply({content:'Reset cancelled. No XP was changed.',ephemeral:true});
 resetMemberXp(i.guildId,user.id);
-const member=await i.guild.members.fetch(user.id).catch(()=>null);
-if(member){
+const member=targetMember;
 const roleIds=getMilestoneRoles(i.guildId).map(r=>r.role_id).filter(id=>member.roles.cache.has(id));
-if(roleIds.length)await member.roles.remove(roleIds,'Member XP reset');
-}
+if(roleIds.length)await member.roles.remove(roleIds,'Member XP reset').catch(error=>console.error(`Could not remove milestone roles from ${member.id}:`,error));
 return i.reply({content:`⚠️ Reset ${user}'s XP to **0**. Their configured milestone roles were removed.`,ephemeral:true});
 }
 if(i.commandName==='xp-give-member'){
