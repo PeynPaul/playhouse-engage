@@ -68,9 +68,14 @@ export function awardXp(guildId, userId, amount, source) {
   ensureMember(guildId, userId);
   const before = getMember(guildId, userId);
   const oldLevel = levelForXp(before.xp);
-  const column = source === 'chat' ? 'chat_xp' : source === 'voice' ? 'voice_xp' : 'reaction_xp';
-  db.prepare(`UPDATE members SET xp=xp+?, ${column}=${column}+?, updated_at=CURRENT_TIMESTAMP WHERE guild_id=? AND user_id=?`)
-    .run(amount, amount, guildId, userId);
+  const column = source === 'chat' ? 'chat_xp' : source === 'voice' ? 'voice_xp' : source === 'reaction' ? 'reaction_xp' : null;
+  if (column) {
+    db.prepare(`UPDATE members SET xp=xp+?, ${column}=${column}+?, updated_at=CURRENT_TIMESTAMP WHERE guild_id=? AND user_id=?`)
+      .run(amount, amount, guildId, userId);
+  } else {
+    db.prepare('UPDATE members SET xp=xp+?, updated_at=CURRENT_TIMESTAMP WHERE guild_id=? AND user_id=?')
+      .run(amount, guildId, userId);
+  }
   const after = getMember(guildId, userId);
   return { amount, oldLevel, newLevel: levelForXp(after.xp), totalXp: after.xp };
 }
