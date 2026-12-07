@@ -45,8 +45,9 @@ return i.reply({content:`⚠️ Reset ${user}'s XP to **0**. Their configured mi
 }
 if(i.commandName==='xp-give-member'){
 const user=i.options.getUser('member',true),amount=i.options.getInteger('amount',true);
-const result=awardAdminXp(i.guildId,user.id,amount);
 const member=await i.guild.members.fetch(user.id).catch(()=>null);
+if(!member)return i.reply({content:'That user is not a member of this server.',ephemeral:true});
+const result=awardAdminXp(i.guildId,user.id,amount);
 if(member&&result.newLevel>result.oldLevel)await announceLevelUp(client,i.guild,member,result);
 return i.reply({content:`✅ Added **${amount.toLocaleString()} XP** to ${user}. New total: **${result.totalXp.toLocaleString()} XP** (Level ${result.newLevel}).`,ephemeral:true});
 }
