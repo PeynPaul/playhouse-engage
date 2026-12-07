@@ -13,6 +13,10 @@ Levels 1–100 use a gradually increasing XP curve. Exact milestone totals: Leve
 ## Commands
 - `/rank [member]`
 - `/leaderboard`
+- `/xp-reset-server confirm` — reset XP for every member (requires confirmation).
+- `/xp-reset-member member confirm` — reset one member's XP (requires confirmation).
+- `/xp-give-member member amount` — add XP to one member.
+- `/xp-give-role role amount` — add the specified XP to every human member with that role.
 - `/level-config`
 - `/level-channel type action channel`
 - `/level-announcement-channel channel`
