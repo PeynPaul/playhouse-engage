@@ -1,5 +1,6 @@
 import { Events, PermissionFlagsBits } from 'discord.js';
 import { db } from '../db/database.js';
+import { config } from '../config.js';
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS server_tag_role_settings (
@@ -78,7 +79,7 @@ export async function syncServerTagMembers(guild) {
 export function registerServerTagRole(client) {
   client.on(Events.UserUpdate, async (_oldUser, newUser) => {
     try {
-      const guild = client.guilds.cache.get(process.env.DISCORD_GUILD_ID);
+      const guild = client.guilds.cache.get(config.guildId);
       if (!guild || !getServerTagRole(guild.id)) return;
       const member = guild.members.cache.get(newUser.id)
         || await guild.members.fetch(newUser.id).catch(() => null);
@@ -90,7 +91,7 @@ export function registerServerTagRole(client) {
   });
 
   client.on(Events.GuildMemberAdd, async member => {
-    if (member.guild.id !== process.env.DISCORD_GUILD_ID || member.user.bot) return;
+    if (member.guild.id !== config.guildId || member.user.bot) return;
     try {
       await applyTagRole(member);
     } catch (error) {
