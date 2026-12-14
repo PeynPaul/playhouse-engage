@@ -6,11 +6,14 @@ import {registerVoiceXp} from './events/voiceXp.js';
 import {registerReactionXp} from './events/reactionAdd.js';
 import {profileEmbedData,getLeaderboard,levelForXp,getChannels,setChannel,setAnnouncementChannel,getAnnouncementChannel,setMilestoneRole,getMilestoneRoles,resetMemberXp,resetServerXp,awardAdminXp} from './services/leveling.js';
 import {announceLevelUp} from './events/levelUp.js';
+import {registerServerTagRole,getServerTagRole,setServerTagRole,syncServerTagMembers} from './events/serverTagRole.js';
 import './db/database.js';
 const client=new Client({intents:[GatewayIntentBits.Guilds,GatewayIntentBits.GuildMessages,GatewayIntentBits.GuildMessageReactions,GatewayIntentBits.GuildVoiceStates,GatewayIntentBits.GuildMembers],partials:[Partials.Message,Partials.Channel,Partials.Reaction,Partials.User]});
-registerMessageCreate(client);registerVoiceXp(client);registerReactionXp(client);
+registerMessageCreate(client);registerVoiceXp(client);registerReactionXp(client);registerServerTagRole(client);
 client.once(Events.ClientReady,async ready=>{
 console.log(`PlayHouse Leveling online as ${ready.user.tag}`);
+const homeGuild=ready.guilds.cache.get(config.guildId);
+if(homeGuild&&getServerTagRole(config.guildId)){try{const sync=await syncServerTagMembers(homeGuild);console.log(`Server Tag role sync: +${sync.added} / -${sync.removed} / ${sync.unchanged} unchanged / ${sync.failed} failed.`);}catch(error){console.error('Startup Server Tag role sync failed:',error);}}
 for(const guild of ready.guilds.cache.values())if(guild.id!==config.guildId)await guild.leave().catch(console.error);
 try{const rest=new REST({version:'10'}).setToken(config.token);await rest.put(Routes.applicationGuildCommands(config.clientId,config.guildId),{body:commandDefinitions});console.log('PlayHouse Leveling slash commands registered.');}catch(e){console.error('Command registration failed:',e);}
 });
@@ -18,6 +21,22 @@ client.on(Events.GuildCreate,async guild=>{if(guild.id!==config.guildId)await gu
 client.on(Events.InteractionCreate,async i=>{
 if(!i.isChatInputCommand()||!i.guildId)return;
 try{
+if(i.commandName==='server-tag-role'){
+const sub=i.options.getSubcommand();
+if(sub==='set'){
+const role=i.options.getRole('role',true),me=await i.guild.members.fetchMe();
+if(role.id===i.guildId||role.managed)return i.reply({content:'Choose a regular member role, not @everyone or an integration-managed role.',ephemeral:true});
+if(!me.permissions.has('ManageRoles'))return i.reply({content:'I need the Manage Roles permission to assign Server Tag roles.',ephemeral:true});
+if(role.position>=me.roles.highest.position)return i.reply({content:'Move the bot role above the selected role in Server Settings → Roles.',ephemeral:true});
+setServerTagRole(i.guildId,role.id);
+return i.reply({content:role.toString()+' will now be automatically assigned to members displaying this server’s official Server Tag and removed when they stop displaying it. Run /server-tag-role sync to update current members.',ephemeral:true});
+}
+if(sub==='sync'){
+await i.deferReply({ephemeral:true});
+const result=await syncServerTagMembers(i.guild);
+return i.editReply('Server Tag role sync complete. Added: **'+result.added+'** · Removed: **'+result.removed+'** · Already correct: **'+result.unchanged+'** · Failed: **'+result.failed+'**.');
+}
+}
 if(i.commandName==='xp-reset-server'){
 if(!i.options.getBoolean('confirm',true))return i.reply({content:'Reset cancelled. No XP was changed.',ephemeral:true});
 await i.deferReply({ephemeral:true});
