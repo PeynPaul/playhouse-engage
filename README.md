@@ -39,4 +39,4 @@ SQLite remains at `data/playhouse-engage.sqlite`. Existing member XP is preserve
 - Members displaying the PlayHouse Server Tag receive the configured role; the role is removed when they stop displaying it or switch their primary tag.
 - Run `/server-tag-role sync` to reconcile existing members. The bot also performs a sync on startup when a role is configured.
 - Requires the Server Members intent and the bot's Manage Roles permission. Move the bot's highest role above the role it manages.
-- Uses Discord.js `UserUpdate` data (`primaryGuild.identityGuildId` and `primaryGuild.identityEnabled`) to detect the official tag identity.
+- This feature only manages the Server Tag role. It does not modify XP, leveling, or multipliers.
