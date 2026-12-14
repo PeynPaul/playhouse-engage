@@ -1,4 +1,5 @@
 import {SlashCommandBuilder,PermissionFlagsBits,ChannelType} from 'discord.js';
+import {serverTagRoleCommand} from './serverTagRole.js';
 const admin=PermissionFlagsBits.ManageGuild;
 export const commandDefinitions=[
 new SlashCommandBuilder().setName('rank').setDescription('View your PlayHouse level and XP').addUserOption(o=>o.setName('member').setDescription('Member to view').setRequired(false)),
@@ -25,3 +26,4 @@ new SlashCommandBuilder().setName('level-milestone-role').setDescription('Set a 
 .addIntegerOption(o=>o.setName('level').setDescription('Milestone level').setRequired(true).addChoices(...[5,10,25,50,100].map(level=>({name:`Level ${level}`,value:level}))))
 .addRoleOption(o=>o.setName('role').setDescription('Role to assign').setRequired(true))
 ].map(c=>c.toJSON());
+commandDefinitions.push(serverTagRoleCommand);
