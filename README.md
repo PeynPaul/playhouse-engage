@@ -31,3 +31,12 @@ Enable the Server Members privileged intent. Grant View Channels, Send Messages,
 
 ## Data
 SQLite remains at `data/playhouse-engage.sqlite`. Existing member XP is preserved. The former points/shop/social quest commands are removed from the bot interface. Back up the Railway volume before deploying.
+
+
+## Official Server Tag role automation
+- Configure with `/server-tag-role set role:@Role` (requires Manage Server).
+- The bot checks the official Discord Server Tag identity, not nickname text.
+- Members displaying the PlayHouse Server Tag receive the configured role; the role is removed when they stop displaying it or switch their primary tag.
+- Run `/server-tag-role sync` to reconcile existing members. The bot also performs a sync on startup when a role is configured.
+- Requires the Server Members intent and the bot's Manage Roles permission. Move the bot's highest role above the role it manages.
+- Uses Discord.js `UserUpdate` data (`primaryGuild.identityGuildId` and `primaryGuild.identityEnabled`) to detect the official tag identity.
